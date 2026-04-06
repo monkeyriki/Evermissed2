@@ -118,8 +118,8 @@ export function BulkCreateClient() {
                   })
                 }
               >
-                <option value="human">Human</option>
-                <option value="pet">Pet</option>
+                <option value="human">Life Tribute</option>
+                <option value="pet">Pet Tribute</option>
               </select>
             </div>
             <div>

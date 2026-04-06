@@ -11,6 +11,7 @@ import {
   parseYearFilter,
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
+import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
 
 export default async function MemorialsIndexPage({
   searchParams
@@ -136,13 +137,13 @@ export default async function MemorialsIndexPage({
           href="/memorials/humans"
           className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
         >
-          Humans
+          {MEMORIAL_CATEGORY_PLURAL.human}
         </Link>
         <Link
           href="/memorials/pets"
           className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
         >
-          Pets
+          {MEMORIAL_CATEGORY_PLURAL.pet}
         </Link>
       </div>
 

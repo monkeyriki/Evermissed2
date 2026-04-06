@@ -25,6 +25,7 @@ import {
   maxGalleryImagesForMemorial
 } from "@/lib/memorialHostingPlan";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
+import { MEMORIAL_CATEGORY_SINGULAR } from "@/lib/memorialTypeLabels";
 
 export interface MemorialFormData {
   type: "human" | "pet";
@@ -272,7 +273,7 @@ export default function MemorialForm({
                 }`}
               >
                 <User className="h-5 w-5" aria-hidden />
-                Human
+                {MEMORIAL_CATEGORY_SINGULAR.human}
                 {type === "human" && (
                   <span className="ml-1 text-amber-200" aria-hidden>✓</span>
                 )}
@@ -288,7 +289,7 @@ export default function MemorialForm({
                 }`}
               >
                 <PawPrint className="h-5 w-5" aria-hidden />
-                Pet
+                {MEMORIAL_CATEGORY_SINGULAR.pet}
                 {type === "pet" && (
                   <span className="ml-1 text-amber-200" aria-hidden>✓</span>
                 )}

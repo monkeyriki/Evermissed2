@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Heart, Image as ImageIcon } from "lucide-react";
 
-type MemorialType = "human" | "pet";
+import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
+
+type MemorialType = MemorialDbType;
 
 export type FeaturedMemorialHorizontalCardProps = {
   name: string;
@@ -51,7 +53,7 @@ export function FeaturedMemorialHorizontalCard({
   photosCount = 0,
   coverImageUrl
 }: FeaturedMemorialHorizontalCardProps) {
-  const label = type === "human" ? "Human" : "Pet";
+  const label = memorialCategorySingular(type);
   const yBirth = formatFullDate(dateOfBirth);
   const yDeath = formatFullDate(dateOfDeath);
   const dateText =

@@ -26,8 +26,12 @@ import { MemorialStoryContent } from "@/components/memorial/MemorialStoryContent
 import { AdSenseSlot } from "@/components/ads/AdSenseSlot";
 import { ReportContentModal } from "@/components/memorial/ReportContentModal";
 import type { MemorialAdsForClient } from "@/lib/memorialAds";
+import {
+  memorialCategorySingular,
+  type MemorialDbType
+} from "@/lib/memorialTypeLabels";
 
-type MemorialType = "human" | "pet";
+type MemorialType = MemorialDbType;
 
 type TributeItem = {
   id: string;
@@ -110,7 +114,7 @@ function formatYearRange(
 }
 
 function formatTypeLabel(type: MemorialType): string {
-  return type === "human" ? "Human" : "Pet";
+  return memorialCategorySingular(type);
 }
 
 function formatVisibility(value: string): string {

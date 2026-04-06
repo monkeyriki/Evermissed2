@@ -5,6 +5,10 @@ import { CreditCard, Heart, LayoutGrid, Sparkles } from "lucide-react";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { Button } from "@/components/Button";
+import {
+  memorialCategorySingular,
+  MEMORIAL_CATEGORY_PLURAL
+} from "@/lib/memorialTypeLabels";
 
 export const metadata: Metadata = {
   title: "Dashboard — Evermissed",
@@ -122,7 +126,7 @@ export default async function DashboardPage() {
           <span className="text-left leading-snug">
             Browse memorials
             <span className="block text-xs font-normal text-slate-500 group-hover:text-slate-600">
-              Humans & pets
+              {`${MEMORIAL_CATEGORY_PLURAL.human} & ${MEMORIAL_CATEGORY_PLURAL.pet}`}
             </span>
           </span>
         </Link>
@@ -184,7 +188,9 @@ export default async function DashboardPage() {
           <ul className="mt-6 space-y-3">
             {list.map((m) => {
               const typeLabel =
-                m.type === "human" ? "Human" : m.type === "pet" ? "Pet" : m.type;
+                m.type === "human" || m.type === "pet"
+                  ? memorialCategorySingular(m.type)
+                  : m.type;
               const statusLabel = m.is_draft ? "Draft" : "Published";
               const visibilityLabel =
                 m.visibility === "public"

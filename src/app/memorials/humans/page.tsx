@@ -11,6 +11,7 @@ import {
   parseYearFilter,
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
+import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
 
 export default async function MemorialsHumansPage({
   searchParams
@@ -129,7 +130,7 @@ export default async function MemorialsHumansPage({
 
   return (
     <MemorialPageShell
-      title="Human memorials"
+      title={MEMORIAL_CATEGORY_PLURAL.human}
       subtitle="Browse public, published memorials. Refine your search with the filters below."
       maxWidth="5xl"
       contentClassName="mt-6"
