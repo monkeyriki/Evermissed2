@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { replaceMemorialGalleryRows } from "@/app/memorials/actions/syncMemorialGallery";
 import { normalizeTagArray } from "@/lib/memorialTags";
-import { memorialPaidHostingActive } from "@/lib/memorialHostingPlan";
+import { getEffectiveHostingPlan } from "@/lib/memorialHostingPlan";
 
 type UpdateMemorialInput = {
   id: string;
@@ -104,14 +104,13 @@ export async function updateMemorialAction(
     updates.password_hash = null;
   }
 
-  // Paid hosting already removes platform ads; don't overwrite `ads_free` from the hidden control.
-  if (
-    !memorialPaidHostingActive({
-      hosting_plan: existing.hosting_plan,
-      plan_expires_at: existing.plan_expires_at
-    })
-  ) {
-    updates.ads_free = input.adsFree === true;
+  const effectivePlan = getEffectiveHostingPlan({
+    hosting_plan: existing.hosting_plan,
+    plan_expires_at: existing.plan_expires_at
+  });
+
+  if (effectivePlan === "basic") {
+    updates.ads_free = false;
   }
 
   const { error: updateError } = await supabase

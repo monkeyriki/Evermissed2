@@ -12,6 +12,8 @@ import {
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
 import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
+import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
+import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
 
 export default async function MemorialsPetsPage({
   searchParams
@@ -24,6 +26,7 @@ export default async function MemorialsPetsPage({
   const from = (page - 1) * pageSize;
 
   const supabase = await getSupabaseServerClient();
+  const directoryAds = await buildDirectoryAdsPayload(supabase);
   let query = supabase
     .from("memorials")
     .select(
@@ -135,6 +138,7 @@ export default async function MemorialsPetsPage({
       maxWidth="5xl"
       contentClassName="mt-6"
     >
+      <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>
         <DirectoryFilters
           currentSearch={searchParams?.search}
           currentCity={searchParams?.city}
@@ -204,6 +208,7 @@ export default async function MemorialsPetsPage({
           currentPage={currentPage}
           totalPages={totalPages}
         />
+      </DirectoryLayoutWithAds>
     </MemorialPageShell>
   );
 }

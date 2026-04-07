@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteMemorialAsAdminAction } from "./actions";
+import {
+  deleteMemorialAsAdminAction,
+  manualAwardTributeAction,
+  manualGrantPlanAction
+} from "./actions";
 
 function buildQs(q: string, pageNum: number) {
   const p = new URLSearchParams();
@@ -21,10 +25,19 @@ type MemorialRow = {
   visibility: string;
   is_draft: boolean;
   created_at: string;
+  hosting_plan: "basic" | "premium" | "lifetime" | null;
+  plan_expires_at: string | null;
+};
+
+type StoreItemOption = {
+  id: string;
+  name: string | null;
+  is_premium: boolean | null;
 };
 
 type Props = {
   initialMemorials: MemorialRow[];
+  storeItems: StoreItemOption[];
   total: number;
   page: number;
   totalPages: number;
@@ -33,6 +46,7 @@ type Props = {
 
 export default function MemorialsAdminClient({
   initialMemorials,
+  storeItems,
   total,
   page,
   totalPages,
@@ -40,6 +54,10 @@ export default function MemorialsAdminClient({
 }: Props) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [grantPlanById, setGrantPlanById] = useState<Record<string, "premium" | "lifetime">>({});
+  const [awardItemById, setAwardItemById] = useState<Record<string, string>>({});
+  const [grantingPlanId, setGrantingPlanId] = useState<string | null>(null);
+  const [awardingId, setAwardingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -66,6 +84,50 @@ export default function MemorialsAdminClient({
     setPendingId(null);
     if (!res.ok) {
       setError(res.error ?? "Delete failed.");
+      return;
+    }
+    startTransition(() => router.refresh());
+  };
+
+  const onGrantPlan = async (m: MemorialRow) => {
+    const plan = grantPlanById[m.id] ?? "premium";
+    if (
+      !window.confirm(
+        `Grant ${plan} hosting to “${m.full_name}”? This bypasses payment and applies immediately.`
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setGrantingPlanId(m.id);
+    const res = await manualGrantPlanAction({ memorialId: m.id, plan });
+    setGrantingPlanId(null);
+    if (!res.ok) {
+      setError(res.error ?? "Failed to grant plan.");
+      return;
+    }
+    startTransition(() => router.refresh());
+  };
+
+  const onAwardTribute = async (m: MemorialRow) => {
+    const storeItemId = awardItemById[m.id] ?? "";
+    if (!storeItemId) {
+      setError("Select a store item before awarding a tribute.");
+      return;
+    }
+    if (
+      !window.confirm(
+        `Award the selected tribute item to “${m.full_name}”? This bypasses payment.`
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setAwardingId(m.id);
+    const res = await manualAwardTributeAction({ memorialId: m.id, storeItemId });
+    setAwardingId(null);
+    if (!res.ok) {
+      setError(res.error ?? "Failed to award tribute.");
       return;
     }
     startTransition(() => router.refresh());
@@ -131,7 +193,7 @@ export default function MemorialsAdminClient({
           {initialMemorials.map((m) => (
             <li
               key={m.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div className="min-w-0">
                 <Link
@@ -147,8 +209,14 @@ export default function MemorialsAdminClient({
                   {m.is_draft ? " · draft" : ""} ·{" "}
                   {new Date(m.created_at).toLocaleDateString()}
                 </p>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Hosting: {m.hosting_plan ?? "basic"}
+                  {m.plan_expires_at
+                    ? ` · expires ${new Date(m.plan_expires_at).toLocaleDateString()}`
+                    : ""}
+                </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Link
                   href={`/memorials/${m.slug}/edit`}
                   className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
@@ -163,6 +231,73 @@ export default function MemorialsAdminClient({
                 >
                   {pendingId === m.id ? "Deleting…" : "Delete memorial"}
                 </button>
+              </div>
+
+              <div className="mt-4 rounded-lg border border-red-200/90 bg-red-50/50 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
+                  Admin Actions (Bypass Payment)
+                </p>
+
+                <div className="mt-2 grid gap-3 lg:grid-cols-2">
+                  <div className="rounded-md border border-red-100 bg-white p-3">
+                    <p className="text-xs font-semibold text-slate-800">Grant Hosting Plan</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <select
+                        value={grantPlanById[m.id] ?? "premium"}
+                        onChange={(e) =>
+                          setGrantPlanById((prev) => ({
+                            ...prev,
+                            [m.id]: e.target.value as "premium" | "lifetime"
+                          }))
+                        }
+                        className="rounded-md border border-slate-200 px-2 py-1.5 text-xs"
+                      >
+                        <option value="premium">Premium (30 days)</option>
+                        <option value="lifetime">Lifetime (2099)</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void onGrantPlan(m)}
+                        disabled={grantingPlanId === m.id}
+                        className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                      >
+                        {grantingPlanId === m.id ? "Granting…" : "Grant"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-md border border-red-100 bg-white p-3">
+                    <p className="text-xs font-semibold text-slate-800">Award Virtual Tribute</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <select
+                        value={awardItemById[m.id] ?? ""}
+                        onChange={(e) =>
+                          setAwardItemById((prev) => ({
+                            ...prev,
+                            [m.id]: e.target.value
+                          }))
+                        }
+                        className="min-w-[180px] rounded-md border border-slate-200 px-2 py-1.5 text-xs"
+                      >
+                        <option value="">Select store item</option>
+                        {storeItems.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name ?? "Untitled item"}
+                            {s.is_premium ? " · Premium" : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void onAwardTribute(m)}
+                        disabled={awardingId === m.id}
+                        className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                      >
+                        {awardingId === m.id ? "Awarding…" : "Award"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </li>
           ))}

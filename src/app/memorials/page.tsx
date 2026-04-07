@@ -12,6 +12,8 @@ import {
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
 import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
+import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
+import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
 
 export default async function MemorialsIndexPage({
   searchParams
@@ -23,6 +25,7 @@ export default async function MemorialsIndexPage({
   const page = Math.max(1, Number.parseInt(pageRaw, 10) || 1);
   const from = (page - 1) * pageSize;
   const supabase = await getSupabaseServerClient();
+  const directoryAds = await buildDirectoryAdsPayload(supabase);
 
   let query = supabase
     .from("memorials")
@@ -132,6 +135,7 @@ export default async function MemorialsIndexPage({
       maxWidth="5xl"
       contentClassName="mt-6"
     >
+      <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>
       <div className="mb-4 flex flex-wrap gap-2">
         <Link
           href="/memorials/humans"
@@ -216,6 +220,7 @@ export default async function MemorialsIndexPage({
         currentPage={currentPage}
         totalPages={totalPages}
       />
+      </DirectoryLayoutWithAds>
     </MemorialPageShell>
   );
 }

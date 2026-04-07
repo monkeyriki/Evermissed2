@@ -166,7 +166,11 @@ export default function MemorialForm({
       setStatus(initialData.is_draft ? "draft" : "publish");
       setCoverImageUrl(initialData.cover_image_url ?? "");
       setGalleryUrls(initialData.gallery_image_urls ?? []);
-      setAdsFree(!!initialData.ads_free);
+      const plan = getEffectiveHostingPlan({
+        hosting_plan: initialData.hosting_plan,
+        plan_expires_at: initialData.plan_expires_at
+      });
+      setAdsFree(plan !== "basic" && !!initialData.ads_free);
     }
   }, [isEdit, initialData]);
 
@@ -676,42 +680,46 @@ export default function MemorialForm({
                 </p>
               </div>
             ) : (
-              <>
-                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:bg-slate-50">
-                  <input
-                    type="checkbox"
-                    checked={adsFree}
-                    onChange={(e) => setAdsFree(e.target.checked)}
-                    disabled={isLoading}
-                    className="mt-1 h-4 w-4 rounded border-slate-300 text-amber-700 focus:ring-amber-500"
+              <div
+                className="rounded-lg border border-slate-200 bg-slate-50/90 p-3 opacity-50 cursor-not-allowed select-none"
+                aria-disabled="true"
+              >
+                <div className="flex items-start gap-3">
+                  <Lock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+                    aria-hidden
                   />
-                  <span>
-                    <span className="block text-sm font-medium text-slate-800">
-                      Hide platform ads (manual)
-                    </span>
-                    <span className="mt-0.5 block text-xs text-slate-500">
-                      When enabled, AdSense slots are hidden even on the Basic plan. For unlimited
-                      gallery + no ads, consider{" "}
-                      {isEdit && slug.trim() ? (
-                        <Link
-                          href={`/memorials/${slug.trim()}/upgrade`}
-                          className="font-medium text-amber-800 underline underline-offset-2"
-                        >
-                          upgrading
-                        </Link>
-                      ) : (
-                        <Link
-                          href="/plans"
-                          className="font-medium text-amber-800 underline underline-offset-2"
-                        >
-                          a paid plan
-                        </Link>
-                      )}
-                      .
-                    </span>
-                  </span>
-                </label>
-              </>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-medium text-slate-800">
+                        Hide platform ads
+                      </span>
+                      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-purple-800">
+                        Premium or Lifetime
+                      </span>
+                    </div>
+                    <p className="text-xs leading-relaxed text-slate-600">
+                      This feature is exclusive to Premium or Lifetime plans. Upgrade this memorial
+                      to permanently remove platform ads.
+                    </p>
+                    {isEdit && slug.trim() ? (
+                      <Link
+                        href={`/memorials/${slug.trim()}/upgrade`}
+                        className="pointer-events-auto inline-flex text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-900"
+                      >
+                        Upgrade this memorial
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/plans"
+                        className="pointer-events-auto inline-flex text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-900"
+                      >
+                        View plans
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
             )}
           </section>
 

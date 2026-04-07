@@ -48,13 +48,16 @@ export function maxGalleryImagesForMemorial(input: {
   return maxGalleryImagesForPlan(getEffectiveHostingPlan(input));
 }
 
-/** Platform AdSense slots: only Basic shows ads (when global ads on), unless owner enabled ads_free. */
+/**
+ * Platform AdSense slots: only Basic memorials may show ads (when global ads on).
+ * `ads_free` is ignored for eligibility — Basic users cannot opt out of platform ads via UI.
+ * Premium / Lifetime: no platform ads (plan benefit).
+ */
 export function memorialEligibleForPlatformAds(input: {
   ads_free?: boolean | null;
   hosting_plan?: string | null;
   plan_expires_at?: string | null;
 }): boolean {
-  if (input.ads_free === true) return false;
   const p = getEffectiveHostingPlan(input);
   if (p === "premium" || p === "lifetime") return false;
   return true;

@@ -17,9 +17,12 @@ export default async function AdminMemorialsPage({
 
   let query = supabase
     .from("memorials")
-    .select("id, slug, full_name, owner_id, visibility, is_draft, created_at", {
+    .select(
+      "id, slug, full_name, owner_id, visibility, is_draft, created_at, hosting_plan, plan_expires_at",
+      {
       count: "exact"
-    })
+      }
+    )
     .order("created_at", { ascending: false })
     .range(from, to);
 
@@ -37,6 +40,15 @@ export default async function AdminMemorialsPage({
   const memorials = rows ?? [];
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const { data: storeItems, error: storeItemsError } = await supabase
+    .from("store_items")
+    .select("id, name, is_premium")
+    .eq("is_active", true)
+    .order("name", { ascending: true });
+
+  if (storeItemsError) {
+    console.error("[AdminMemorialsPage.storeItems]", storeItemsError);
+  }
 
   return (
     <div className="space-y-6">
@@ -50,6 +62,7 @@ export default async function AdminMemorialsPage({
       <div>
         <MemorialsAdminClient
           initialMemorials={memorials}
+          storeItems={storeItems ?? []}
           total={total}
           page={page}
           totalPages={totalPages}

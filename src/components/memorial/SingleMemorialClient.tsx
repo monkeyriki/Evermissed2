@@ -117,6 +117,14 @@ function formatTypeLabel(type: MemorialType): string {
   return memorialCategorySingular(type);
 }
 
+/** Slightly smaller title for long store item names so the card stays balanced. */
+function storeItemTitleClass(name: string): string {
+  const n = name.trim().length;
+  if (n > 52) return "text-sm leading-snug";
+  if (n > 34) return "text-sm leading-snug";
+  return "text-base leading-snug";
+}
+
 function formatVisibility(value: string): string {
   switch (value) {
     case "public":
@@ -466,7 +474,8 @@ export function SingleMemorialClient({
         className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-amber-100/35 via-sky-50/15 to-transparent"
         aria-hidden
       />
-      <div className="relative mx-auto max-w-2xl space-y-8 rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        <div className="relative mx-auto w-full max-w-2xl flex-1 space-y-8 rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
         {/* Hero */}
         <header className="space-y-3 border-b border-slate-100 pb-6">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">In loving memory</p>
@@ -890,7 +899,11 @@ export function SingleMemorialClient({
                                 )}
                               </div>
                               <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold">
+                              <p
+                                className={`break-words font-semibold text-slate-900 ${storeItemTitleClass(
+                                  item?.name?.trim() || "Virtual tribute"
+                                )}`}
+                              >
                                 {item?.name ?? "Virtual tribute"}
                               </p>
                               <p className="mt-1 text-xs text-slate-600">
@@ -1166,6 +1179,18 @@ export function SingleMemorialClient({
               Download QR
             </a>
           </div>
+        )}
+      </div>
+
+        {memorialAds.show && memorialAds.sidebarHtml && (
+          <aside className="w-full shrink-0 lg:sticky lg:top-4 lg:w-72">
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
+              <AdSenseSlot
+                html={memorialAds.sidebarHtml}
+                className="text-center"
+              />
+            </div>
+          </aside>
         )}
       </div>
 

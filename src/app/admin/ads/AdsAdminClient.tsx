@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   createAdSlotAction,
   setAdsEnabledAction,
   updateAdSlotAction
 } from "./actions";
+import {
+  AD_SLOT_CUSTOM_SENTINEL,
+  AD_SLOT_PREDEFINED,
+  adSlotLabelForKey
+} from "@/lib/adSlotPositions";
 
 export type AdSlotRow = {
   id: string;
@@ -29,9 +34,12 @@ export default function AdsAdminClient({
   const [toggling, setToggling] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [newKey, setNewKey] = useState("");
+  const [positionSelect, setPositionSelect] = useState<string>("");
+  const [customKeyInput, setCustomKeyInput] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [creating, setCreating] = useState(false);
+
+  const usedKeys = useMemo(() => new Set(slots.map((s) => s.slot_key)), [slots]);
 
   const [draftById, setDraftById] = useState<
     Record<string, { code: string; active: boolean; desc: string }>
@@ -92,9 +100,19 @@ export default function AdsAdminClient({
 
   const handleCreate = async () => {
     setError(null);
+    let resolvedKey = "";
+    if (positionSelect === AD_SLOT_CUSTOM_SENTINEL) {
+      resolvedKey = customKeyInput.trim();
+    } else if (positionSelect) {
+      resolvedKey = positionSelect;
+    }
+    if (!resolvedKey) {
+      setError("Select a position or enter a custom slot key.");
+      return;
+    }
     setCreating(true);
     const res = await createAdSlotAction({
-      slot_key: newKey,
+      slot_key: resolvedKey,
       description: newDesc || undefined
     });
     setCreating(false);
@@ -104,6 +122,11 @@ export default function AdsAdminClient({
     }
     window.location.reload();
   };
+
+  const canSubmitCreate =
+    positionSelect === AD_SLOT_CUSTOM_SENTINEL
+      ? customKeyInput.trim().length > 0
+      : positionSelect.length > 0;
 
   return (
     <div className="space-y-8">
@@ -161,9 +184,12 @@ export default function AdsAdminClient({
                 className="border-b border-slate-100 pb-6 last:border-0 last:pb-0"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-mono text-sm font-semibold text-slate-800">
-                    {row.slot_key}
-                  </h3>
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-800">
+                      {adSlotLabelForKey(row.slot_key)}
+                    </h3>
+                    <p className="mt-0.5 font-mono text-xs text-slate-500">{row.slot_key}</p>
+                  </div>
                   <label className="flex items-center gap-2 text-sm text-slate-700">
                     <input
                       type="checkbox"
@@ -228,33 +254,70 @@ export default function AdsAdminClient({
 
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Add slot</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Optional extra placements (you must render them in the app to use them).
+        <p
+          className="mt-1 text-sm text-slate-600"
+          title="Predefined slots are integrated into the site layout."
+        >
+          Select a predefined location where the ad will appear. These positions are already
+          integrated into the website layout. For advanced use, choose &quot;Other / Custom&quot; to
+          enter a developer-defined key (must be added to the app before it will render).
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Slot key</label>
-            <input
-              value={newKey}
-              onChange={(e) => setNewKey(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-mono"
-              placeholder="e.g. memorial_sidebar"
-            />
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              Ad position
+            </label>
+            <select
+              value={positionSelect}
+              onChange={(e) => setPositionSelect(e.target.value)}
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
+            >
+              <option value="">— Choose a position —</option>
+              {AD_SLOT_PREDEFINED.map((p) => (
+                <option
+                  key={p.key}
+                  value={p.key}
+                  disabled={usedKeys.has(p.key)}
+                >
+                  {p.label}
+                  {usedKeys.has(p.key) ? " (already added)" : ""}
+                </option>
+              ))}
+              <option value={AD_SLOT_CUSTOM_SENTINEL}>Other / Custom (advanced)</option>
+            </select>
+            <p className="mt-1.5 text-xs text-slate-500">
+              Predefined keys: memorial sidebar (memorial page), above/below memorial content,
+              directory sidebar (memorial listings).
+            </p>
           </div>
-          <div>
+          {positionSelect === AD_SLOT_CUSTOM_SENTINEL ? (
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Custom slot key
+              </label>
+              <input
+                value={customKeyInput}
+                onChange={(e) => setCustomKeyInput(e.target.value)}
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm"
+                placeholder="e.g. blog_sidebar"
+                autoComplete="off"
+              />
+            </div>
+          ) : null}
+          <div className="sm:col-span-2">
             <label className="mb-1 block text-sm font-medium text-slate-700">Description</label>
             <input
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
-              placeholder="Optional"
+              placeholder="Optional internal note (e.g. which AdSense unit)"
             />
           </div>
         </div>
         <button
           type="button"
           onClick={handleCreate}
-          disabled={creating || !newKey.trim()}
+          disabled={creating || !canSubmitCreate}
           className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
         >
           {creating ? "Creating…" : "Create slot"}
