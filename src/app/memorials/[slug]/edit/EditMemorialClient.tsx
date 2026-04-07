@@ -23,6 +23,8 @@ type EditMemorialClientProps = {
     gallery_image_urls?: string[] | null;
     tags?: string[] | null;
     ads_free?: boolean | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
     hosting_plan?: string | null;
     plan_expires_at?: string | null;
   };
@@ -52,7 +54,9 @@ export default function EditMemorialClient({ memorial }: EditMemorialClientProps
       coverImageUrl: data.coverImageUrl ?? null,
       galleryImageUrls: data.galleryImageUrls ?? [],
       tags: data.tags ?? [],
-      adsFree: data.adsFree === true
+      adsFree: data.adsFree === true,
+      seoTitle: data.seoTitle,
+      seoDescription: data.seoDescription
     });
 
     setIsLoading(false);

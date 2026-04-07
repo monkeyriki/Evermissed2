@@ -22,6 +22,8 @@ type UpdateMemorialInput = {
   galleryImageUrls?: string[];
   tags?: string[];
   adsFree?: boolean;
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 const BCRYPT_ROUNDS = 12;
@@ -84,6 +86,8 @@ export async function updateMemorialAction(
   updates.date_of_death = input.dateOfDeath ?? null;
   updates.city = input.city ?? null;
   updates.tags = normalizeTagArray(input.tags);
+  updates.seo_title = input.seoTitle?.trim() || null;
+  updates.seo_description = input.seoDescription?.trim() || null;
 
   const nextVisibility = input.visibility;
   const prevVisibility = existing.visibility;

@@ -52,6 +52,17 @@ function formatYearRangeForMeta(
   return "";
 }
 
+function stripHtmlToPlainText(html: string | null | undefined): string {
+  if (!html) return "";
+  return html
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export async function generateMetadata({
   params
 }: {
@@ -63,7 +74,7 @@ export async function generateMetadata({
   const { data: memorial } = await admin
     .from("memorials")
     .select(
-      "id, slug, full_name, date_of_birth, date_of_death, visibility, is_draft, cover_image_url"
+      "id, slug, full_name, date_of_birth, date_of_death, visibility, is_draft, cover_image_url, story, seo_title, seo_description"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -93,15 +104,23 @@ export async function generateMetadata({
   // PRD SEO & Social Sharing: dynamic OG — primary photo, full name, lifespan — for
   // any published memorial when the link is shared (iMessage, Facebook, WhatsApp, etc.).
   // Unlisted / password: still noindex in search engines, but link previews stay rich.
-  const title = `${memorial.full_name} — Memorial`;
   const yearRange = formatYearRangeForMeta(
     memorial.date_of_birth,
     memorial.date_of_death
   );
-  const description =
+  const fallbackTitle =
     yearRange.trim().length > 0
-      ? `In loving memory of ${memorial.full_name}. ${yearRange}.`
-      : `In loving memory of ${memorial.full_name}.`;
+      ? `${memorial.full_name} (${yearRange}) — Memorial`
+      : `${memorial.full_name} — Memorial`;
+  const storySnippet = stripHtmlToPlainText(memorial.story).slice(0, 180);
+  const fallbackDescription =
+    storySnippet.length > 0
+      ? storySnippet
+      : yearRange.trim().length > 0
+        ? `In loving memory of ${memorial.full_name}. ${yearRange}.`
+        : `In loving memory of ${memorial.full_name}.`;
+  const title = memorial.seo_title?.trim() || fallbackTitle;
+  const description = memorial.seo_description?.trim() || fallbackDescription;
   const canonicalUrl = `${BASE_URL}/memorials/${memorial.slug}`;
   const desc160 = description.slice(0, 160);
 

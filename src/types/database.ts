@@ -195,6 +195,8 @@ export type Database = {
           owner_id: string
           password_hash: string | null
           slug: string
+          seo_description: string | null
+          seo_title: string | null
           hosting_plan: Database["public"]["Enums"]["memorial_hosting_plan"]
           plan_expires_at: string | null
           stripe_subscription_id: string | null
@@ -220,6 +222,8 @@ export type Database = {
           owner_id: string
           password_hash?: string | null
           slug: string
+          seo_description?: string | null
+          seo_title?: string | null
           ads_free?: boolean
           hosting_plan?: Database["public"]["Enums"]["memorial_hosting_plan"]
           plan_expires_at?: string | null
@@ -245,6 +249,8 @@ export type Database = {
           owner_id?: string
           password_hash?: string | null
           slug?: string
+          seo_description?: string | null
+          seo_title?: string | null
           ads_free?: boolean
           hosting_plan?: Database["public"]["Enums"]["memorial_hosting_plan"]
           plan_expires_at?: string | null
