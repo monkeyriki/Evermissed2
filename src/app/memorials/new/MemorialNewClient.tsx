@@ -30,22 +30,33 @@ export default function MemorialNewClient({
     setIsLoading(true);
     setServerError(null);
     console.log("[MemorialNewClient] submit payload status:", data.status);
-    const result = await createMemorialAction({
-      type: data.type,
-      fullName: data.fullName,
-      slug: data.slug,
-      dateOfBirth: data.dateOfBirth,
-      dateOfDeath: data.dateOfDeath,
-      city: data.city,
-      visibility: data.visibility,
-      password: data.password,
-      status: data.status,
-      story: data.story,
-      coverImageUrl: data.coverImageUrl,
-      galleryImageUrls: data.galleryImageUrls ?? [],
-      tags: data.tags ?? []
-    });
-    setIsLoading(false);
+    let result: Awaited<ReturnType<typeof createMemorialAction>>;
+    try {
+      result = await createMemorialAction({
+        type: data.type,
+        fullName: data.fullName,
+        slug: data.slug,
+        dateOfBirth: data.dateOfBirth,
+        dateOfDeath: data.dateOfDeath,
+        city: data.city,
+        visibility: data.visibility,
+        password: data.password,
+        status: data.status,
+        story: data.story,
+        coverImageUrl: data.coverImageUrl,
+        galleryImageUrls: data.galleryImageUrls ?? [],
+        tags: data.tags ?? []
+      });
+    } catch (e: unknown) {
+      setServerError(
+        e instanceof Error
+          ? e.message
+          : "An error occurred while saving. Please try again."
+      );
+      return;
+    } finally {
+      setIsLoading(false);
+    }
 
     // Browser DevTools → Console
     console.log("[MemorialNewClient] createMemorialAction result:", result);

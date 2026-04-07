@@ -29,6 +29,42 @@ export type CreateMemorialResult =
 
 const BCRYPT_ROUNDS = 12;
 
+function slugifyBase(input: string): string {
+  const base = input
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-+/g, "-")
+    .slice(0, 64);
+  return base || "memorial";
+}
+
+async function allocateUniqueMemorialSlug(
+  supabase: Awaited<ReturnType<typeof getSupabaseServerClient>>,
+  requestedSlug: string,
+  maxAttempts = 500
+): Promise<string> {
+  const base = slugifyBase(requestedSlug);
+  for (let n = 0; n < maxAttempts; n++) {
+    const candidate = n === 0 ? base : `${base}-${n}`;
+    const slug = candidate.slice(0, 80);
+    const { data, error } = await supabase
+      .from("memorials")
+      .select("id")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) {
+      console.error("[allocateUniqueMemorialSlug]", error);
+      throw new Error("Failed checking memorial URL availability.");
+    }
+    if (!data) return slug;
+  }
+  throw new Error("Could not allocate a unique memorial URL.");
+}
+
 export async function createMemorialAction(
   input: CreateMemorialInput
 ): Promise<CreateMemorialResult> {
@@ -46,8 +82,8 @@ export async function createMemorialAction(
     return { ok: false, error: "You must be signed in to create a memorial." };
   }
 
-  const slug = input.slug.trim().toLowerCase();
-  if (!slug) {
+  const requestedSlug = input.slug.trim();
+  if (!requestedSlug) {
     return { ok: false, error: "Invalid memorial URL (slug)." };
   }
 
@@ -71,6 +107,16 @@ export async function createMemorialAction(
     "=> is_draft:",
     is_draft
   );
+
+  let slug = "";
+  try {
+    slug = await allocateUniqueMemorialSlug(supabase, requestedSlug);
+  } catch (e) {
+    return {
+      ok: false,
+      error: e instanceof Error ? e.message : "Could not generate memorial URL."
+    };
+  }
 
   const insertRow = {
     owner_id: user.id,
@@ -114,10 +160,7 @@ export async function createMemorialAction(
     console.log("[createMemorial] full error object:", JSON.stringify(error, null, 2));
 
     if (error.code === "23505") {
-      return {
-        ok: false,
-        error: "This memorial URL is already in use. Please choose another."
-      };
+      return { ok: false, error: "Please retry saving. A new unique URL will be generated." };
     }
 
     // Surface DB/RLS/FK messages so you can debug in the UI too
