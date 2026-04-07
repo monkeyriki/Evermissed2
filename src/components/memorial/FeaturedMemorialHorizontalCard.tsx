@@ -68,6 +68,12 @@ export function FeaturedMemorialHorizontalCard({
       aria-label={`Open memorial for ${name}`}
     >
       <div className="relative h-52 w-full shrink-0 bg-slate-100 sm:h-auto sm:w-[min(42%,240px)] sm:min-h-[220px]">
+        <div
+          className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/90 text-slate-400"
+          aria-hidden
+        >
+          <span className="font-serif text-sm font-medium tracking-wide">{label}</span>
+        </div>
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- remote Supabase URLs vary by project
           <img
@@ -75,16 +81,12 @@ export function FeaturedMemorialHorizontalCard({
             alt=""
             loading="lazy"
             decoding="async"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
             className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
           />
-        ) : (
-          <div
-            className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/90 text-slate-400"
-            aria-hidden
-          >
-            <span className="font-serif text-sm font-medium tracking-wide">{label}</span>
-          </div>
-        )}
+        ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
         <div className="min-w-0">

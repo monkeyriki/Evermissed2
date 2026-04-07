@@ -78,6 +78,14 @@ export default function MemorialCard({
       <article className="flex h-full min-h-0 w-full flex-col">
         {/* Hero crop: wide landscape, object-cover like reference */}
         <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-t-2xl bg-slate-100">
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/90 text-slate-400"
+            aria-hidden
+          >
+            <span className="font-serif text-sm font-medium tracking-wide">
+              {label}
+            </span>
+          </div>
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- remote Supabase URLs vary by project
             <img
@@ -85,18 +93,12 @@ export default function MemorialCard({
               alt=""
               loading="lazy"
               decoding="async"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
               className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
             />
-          ) : (
-            <div
-              className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/90 text-slate-400"
-              aria-hidden
-            >
-              <span className="font-serif text-sm font-medium tracking-wide">
-                {label}
-              </span>
-            </div>
-          )}
+          ) : null}
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-5">
           <div className="min-w-0 flex-1">

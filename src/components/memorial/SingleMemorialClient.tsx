@@ -540,22 +540,30 @@ export function SingleMemorialClient({
 
         {/* Cover photo — full image visible (letterboxed if needed) */}
         <section className="space-y-3">
-          {memorial.cover_image_url ? (
-            <div className="flex justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={memorial.cover_image_url}
-                alt={memorial.full_name}
-                loading="eager"
-                decoding="async"
-                className="h-auto w-full max-h-[min(75vh,720px)] object-contain"
-              />
-            </div>
-          ) : (
-            <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-300">
-              No photo yet
-            </div>
-          )}
+          <div className="relative flex justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:p-2">
+            {memorial.cover_image_url ? (
+              <>
+                <div className="flex h-48 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-300">
+                  No photo yet
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={memorial.cover_image_url}
+                  alt={memorial.full_name}
+                  loading="eager"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                  className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] max-h-[min(75vh,720px)] object-contain sm:inset-2 sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)]"
+                />
+              </>
+            ) : (
+              <div className="flex h-48 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-300">
+                No photo yet
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Gallery (additional photos) */}
