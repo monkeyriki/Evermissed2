@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Shown on directory/featured cards when cover + gallery are missing or fail to load. */
-export const MEMORIAL_CARD_COVER_PLACEHOLDER = "/og-default.png";
+export const MEMORIAL_CARD_COVER_PLACEHOLDER = "/memorial-hero.svg";
 
 type MediaRow = {
   memorial_id: string;
