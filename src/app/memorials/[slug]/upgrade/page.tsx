@@ -5,11 +5,22 @@ import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { parseMemorialPlanCheckoutSku } from "@/lib/memorialStripeHosting";
 import UpgradeMemorialClient from "./UpgradeMemorialClient";
 
+type RouteSlugParams = { slug?: string };
+type RouteSlugParamsInput = RouteSlugParams | Promise<RouteSlugParams>;
+
+async function resolveSlug(paramsInput: RouteSlugParamsInput): Promise<string | null> {
+  const params = await paramsInput;
+  const rawSlug = params?.slug;
+  if (!rawSlug || typeof rawSlug !== "string") return null;
+  const slug = rawSlug.trim().toLowerCase();
+  return slug.length > 0 ? slug : null;
+}
+
 export default async function MemorialUpgradePage({
   params,
   searchParams
 }: {
-  params: { slug: string };
+  params: RouteSlugParamsInput;
   searchParams?: Record<string, string | string[] | undefined>;
 }) {
   const supabase = await getSupabaseServerClient();
@@ -17,7 +28,8 @@ export default async function MemorialUpgradePage({
     data: { user }
   } = await supabase.auth.getUser();
 
-  const slug = params.slug.toLowerCase();
+  const slug = await resolveSlug(params);
+  if (!slug) return notFound();
   const checkoutRaw = searchParams?.checkout;
   const checkout =
     typeof checkoutRaw === "string"

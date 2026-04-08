@@ -2,17 +2,29 @@ import { redirect, notFound } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import EditMemorialClient from "./EditMemorialClient";
 
+type RouteSlugParams = { slug?: string };
+type RouteSlugParamsInput = RouteSlugParams | Promise<RouteSlugParams>;
+
+async function resolveSlug(paramsInput: RouteSlugParamsInput): Promise<string | null> {
+  const params = await paramsInput;
+  const rawSlug = params?.slug;
+  if (!rawSlug || typeof rawSlug !== "string") return null;
+  const slug = rawSlug.trim().toLowerCase();
+  return slug.length > 0 ? slug : null;
+}
+
 export default async function EditMemorialPage({
   params
 }: {
-  params: { slug: string };
+  params: RouteSlugParamsInput;
 }) {
   const supabase = await getSupabaseServerClient();
   const {
     data: { user }
   } = await supabase.auth.getUser();
 
-  const slug = params.slug.toLowerCase();
+  const slug = await resolveSlug(params);
+  if (!slug) return notFound();
 
   const { data: memorial } = await supabase
     .from("memorials")

@@ -9,6 +9,16 @@ import type { Metadata } from "next";
 import { SITE_URL_PUBLIC } from "@/lib/site";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? SITE_URL_PUBLIC;
+type RouteSlugParams = { slug?: string };
+type RouteSlugParamsInput = RouteSlugParams | Promise<RouteSlugParams>;
+
+async function resolveSlug(paramsInput: RouteSlugParamsInput): Promise<string | null> {
+  const params = await paramsInput;
+  const rawSlug = params?.slug;
+  if (!rawSlug || typeof rawSlug !== "string") return null;
+  const slug = rawSlug.trim().toLowerCase();
+  return slug.length > 0 ? slug : null;
+}
 
 function absoluteSiteUrl(path: string): string {
   const base = BASE_URL.replace(/\/$/, "");
@@ -66,9 +76,12 @@ function stripHtmlToPlainText(html: string | null | undefined): string {
 export async function generateMetadata({
   params
 }: {
-  params: { slug: string };
+  params: RouteSlugParamsInput;
 }): Promise<Metadata> {
-  const slug = params.slug.toLowerCase();
+  const slug = await resolveSlug(params);
+  if (!slug) {
+    return { title: "Memorial" };
+  }
   const supabase = await getSupabaseServerClient();
   const admin = getSupabaseAdminClient();
   const { data: memorial } = await admin
@@ -199,7 +212,7 @@ export async function generateMetadata({
 export default async function MemorialSlugPage({
   params
 }: {
-  params: { slug: string };
+  params: RouteSlugParamsInput;
 }) {
   const supabase = await getSupabaseServerClient();
   const {
@@ -216,7 +229,8 @@ export default async function MemorialSlugPage({
     role = profile?.role ?? null;
   }
 
-  const slug = params.slug.toLowerCase();
+  const slug = await resolveSlug(params);
+  if (!slug) return notFound();
   const admin = getSupabaseAdminClient();
 
   const { data: memorial } = await admin
