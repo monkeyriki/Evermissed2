@@ -689,8 +689,8 @@ export function SingleMemorialClient({
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-semibold text-slate-900">
+                      <div className="flex flex-col items-start gap-1">
+                        <p className="text-sm font-semibold leading-tight text-slate-900 break-words">
                           {item.name ?? "Virtual tribute"}
                         </p>
                         {item.is_premium && (
