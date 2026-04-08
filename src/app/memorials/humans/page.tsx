@@ -9,6 +9,8 @@ import {
   directoryHasAdvancedFilters,
   parseTagsFilterParam,
   parseYearFilter,
+  resolveMemorialDirectorySearchParams,
+  type MemorialDirectorySearchParamsInput,
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
 import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
@@ -19,10 +21,11 @@ import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
 export default async function MemorialsHumansPage({
   searchParams
 }: {
-  searchParams?: MemorialDirectorySearchParams;
+  searchParams?: MemorialDirectorySearchParamsInput;
 }) {
+  const resolvedSearchParams = await resolveMemorialDirectorySearchParams(searchParams);
   const pageSize = 10;
-  const pageRaw = searchParams?.page ?? "1";
+  const pageRaw = resolvedSearchParams.page ?? "1";
   const page = Math.max(1, Number.parseInt(pageRaw, 10) || 1);
   const from = (page - 1) * pageSize;
 
@@ -44,23 +47,23 @@ export default async function MemorialsHumansPage({
     .eq("visibility", "public")
     .eq("is_draft", false);
 
-  if (searchParams?.search?.trim()) {
-    query = query.ilike("full_name", `%${searchParams.search.trim()}%`);
-    countQuery = countQuery.ilike("full_name", `%${searchParams.search.trim()}%`);
+  if (resolvedSearchParams.search?.trim()) {
+    query = query.ilike("full_name", `%${resolvedSearchParams.search.trim()}%`);
+    countQuery = countQuery.ilike("full_name", `%${resolvedSearchParams.search.trim()}%`);
   }
-  if (searchParams?.city?.trim()) {
-    query = query.ilike("city", `%${searchParams.city.trim()}%`);
-    countQuery = countQuery.ilike("city", `%${searchParams.city.trim()}%`);
+  if (resolvedSearchParams.city?.trim()) {
+    query = query.ilike("city", `%${resolvedSearchParams.city.trim()}%`);
+    countQuery = countQuery.ilike("city", `%${resolvedSearchParams.city.trim()}%`);
   }
-  if (searchParams?.state?.trim()) {
-    query = query.ilike("state", `%${searchParams.state.trim()}%`);
-    countQuery = countQuery.ilike("state", `%${searchParams.state.trim()}%`);
+  if (resolvedSearchParams.state?.trim()) {
+    query = query.ilike("state", `%${resolvedSearchParams.state.trim()}%`);
+    countQuery = countQuery.ilike("state", `%${resolvedSearchParams.state.trim()}%`);
   }
 
-  const bMin = parseYearFilter(searchParams?.birth_year_min);
-  const bMax = parseYearFilter(searchParams?.birth_year_max);
-  const dMin = parseYearFilter(searchParams?.death_year_min);
-  const dMax = parseYearFilter(searchParams?.death_year_max);
+  const bMin = parseYearFilter(resolvedSearchParams.birth_year_min);
+  const bMax = parseYearFilter(resolvedSearchParams.birth_year_max);
+  const dMin = parseYearFilter(resolvedSearchParams.death_year_min);
+  const dMax = parseYearFilter(resolvedSearchParams.death_year_max);
   if (bMin != null) query = query.gte("birth_year", bMin);
   if (bMax != null) query = query.lte("birth_year", bMax);
   if (dMin != null) query = query.gte("death_year", dMin);
@@ -70,15 +73,15 @@ export default async function MemorialsHumansPage({
   if (dMin != null) countQuery = countQuery.gte("death_year", dMin);
   if (dMax != null) countQuery = countQuery.lte("death_year", dMax);
 
-  const tagFilters = parseTagsFilterParam(searchParams?.tags);
+  const tagFilters = parseTagsFilterParam(resolvedSearchParams.tags);
   if (tagFilters.length > 0) {
     query = query.overlaps("tags", tagFilters);
     countQuery = countQuery.overlaps("tags", tagFilters);
   }
 
-  if (searchParams?.sort === "alpha") {
+  if (resolvedSearchParams.sort === "alpha") {
     query = query.order("full_name", { ascending: true });
-  } else if (searchParams?.sort === "updated") {
+  } else if (resolvedSearchParams.sort === "updated") {
     query = query.order("updated_at", { ascending: false });
   } else {
     query = query.order("created_at", { ascending: false });
@@ -130,11 +133,11 @@ export default async function MemorialsHumansPage({
 
   const basePath = "/memorials/humans";
   const hasFilters =
-    searchParams?.search?.trim() ||
-    searchParams?.city?.trim() ||
-    searchParams?.state?.trim() ||
-    (searchParams?.sort && searchParams.sort !== "recent") ||
-    directoryHasAdvancedFilters(searchParams);
+    resolvedSearchParams.search?.trim() ||
+    resolvedSearchParams.city?.trim() ||
+    resolvedSearchParams.state?.trim() ||
+    (resolvedSearchParams.sort && resolvedSearchParams.sort !== "recent") ||
+    directoryHasAdvancedFilters(resolvedSearchParams);
 
   return (
     <MemorialPageShell
@@ -145,15 +148,15 @@ export default async function MemorialsHumansPage({
     >
       <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>
         <DirectoryFilters
-          currentSearch={searchParams?.search}
-          currentCity={searchParams?.city}
-          currentState={searchParams?.state}
-          currentSort={searchParams?.sort}
-          currentBirthYearMin={searchParams?.birth_year_min}
-          currentBirthYearMax={searchParams?.birth_year_max}
-          currentDeathYearMin={searchParams?.death_year_min}
-          currentDeathYearMax={searchParams?.death_year_max}
-          currentTags={searchParams?.tags}
+          currentSearch={resolvedSearchParams.search}
+          currentCity={resolvedSearchParams.city}
+          currentState={resolvedSearchParams.state}
+          currentSort={resolvedSearchParams.sort}
+          currentBirthYearMin={resolvedSearchParams.birth_year_min}
+          currentBirthYearMax={resolvedSearchParams.birth_year_max}
+          currentDeathYearMin={resolvedSearchParams.death_year_min}
+          currentDeathYearMax={resolvedSearchParams.death_year_max}
+          currentTags={resolvedSearchParams.tags}
         />
 
         {list.length === 0 ? (
@@ -198,7 +201,7 @@ export default async function MemorialsHumansPage({
           prevHref={
             hasPrev
               ? `${basePath}${buildMemorialDirectoryQueryString(
-                  searchParams ?? {},
+                  resolvedSearchParams,
                   currentPage - 1
                 )}`
               : null
@@ -206,7 +209,7 @@ export default async function MemorialsHumansPage({
           nextHref={
             hasNext
               ? `${basePath}${buildMemorialDirectoryQueryString(
-                  searchParams ?? {},
+                  resolvedSearchParams,
                   currentPage + 1
                 )}`
               : null

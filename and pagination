@@ -1,0 +1,151 @@
+[1mdiff --git a/src/app/memorials/directoryParams.ts b/src/app/memorials/directoryParams.ts[m
+[1mindex acc34c5..b5b946d 100644[m
+[1m--- a/src/app/memorials/directoryParams.ts[m
+[1m+++ b/src/app/memorials/directoryParams.ts[m
+[36m@@ -14,6 +14,17 @@[m [mexport type MemorialDirectorySearchParams = {[m
+   tags?: string;[m
+ };[m
+ [m
+[32m+[m[32mexport type MemorialDirectorySearchParamsInput =[m
+[32m+[m[32m  | MemorialDirectorySearchParams[m
+[32m+[m[32m  | Promise<MemorialDirectorySearchParams>;[m
+[32m+[m
+[32m+[m[32mexport async function resolveMemorialDirectorySearchParams([m
+[32m+[m[32m  input: MemorialDirectorySearchParamsInput | undefined[m
+[32m+[m[32m): Promise<MemorialDirectorySearchParams> {[m
+[32m+[m[32m  if (!input) return {};[m
+[32m+[m[32m  return await input;[m
+[32m+[m[32m}[m
+[32m+[m
+ export function parseYearFilter([m
+   value: string | undefined[m
+ ): number | null {[m
+[1mdiff --git a/src/app/memorials/humans/page.tsx b/src/app/memorials/humans/page.tsx[m
+[1mindex f640418..bb65720 100644[m
+[1m--- a/src/app/memorials/humans/page.tsx[m
+[1m+++ b/src/app/memorials/humans/page.tsx[m
+[36m@@ -9,6 +9,8 @@[m [mimport {[m
+   directoryHasAdvancedFilters,[m
+   parseTagsFilterParam,[m
+   parseYearFilter,[m
+[32m+[m[32m  resolveMemorialDirectorySearchParams,[m
+[32m+[m[32m  type MemorialDirectorySearchParamsInput,[m
+   type MemorialDirectorySearchParams[m
+ } from "@/app/memorials/directoryParams";[m
+ import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";[m
+[36m@@ -19,10 +21,11 @@[m [mimport { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";[m
+ export default async function MemorialsHumansPage({[m
+   searchParams[m
+ }: {[m
+[31m-  searchParams?: MemorialDirectorySearchParams;[m
+[32m+[m[32m  searchParams?: MemorialDirectorySearchParamsInput;[m
+ }) {[m
+[32m+[m[32m  const resolvedSearchParams = await resolveMemorialDirectorySearchParams(searchParams);[m
+   const pageSize = 10;[m
+[31m-  const pageRaw = searchParams?.page ?? "1";[m
+[32m+[m[32m  const pageRaw = resolvedSearchParams.page ?? "1";[m
+   const page = Math.max(1, Number.parseInt(pageRaw, 10) || 1);[m
+   const from = (page - 1) * pageSize;[m
+ [m
+[36m@@ -44,23 +47,23 @@[m [mexport default async function MemorialsHumansPage({[m
+     .eq("visibility", "public")[m
+     .eq("is_draft", false);[m
+ [m
+[31m-  if (searchParams?.search?.trim()) {[m
+[31m-    query = query.ilike("full_name", `%${searchParams.search.trim()}%`);[m
+[31m-    countQuery = countQuery.ilike("full_name", `%${searchParams.search.trim()}%`);[m
+[32m+[m[32m  if (resolvedSearchParams.search?.trim()) {[m
+[32m+[m[32m    query = query.ilike("full_name", `%${resolvedSearchParams.search.trim()}%`);[m
+[32m+[m[32m    countQuery = countQuery.ilike("full_name", `%${resolvedSearchParams.search.trim()}%`);[m
+   }[m
+[31m-  if (searchParams?.city?.trim()) {[m
+[31m-    query = query.ilike("city", `%${searchParams.city.trim()}%`);[m
+[31m-    countQuery = countQuery.ilike("city", `%${searchParams.city.trim()}%`);[m
+[32m+[m[32m  if (resolvedSearchParams.city?.trim()) {[m
+[32m+[m[32m    query = query.ilike("city", `%${resolvedSearchParams.city.trim()}%`);[m
+[32m+[m[32m    countQuery = countQuery.ilike("city", `%${resolvedSearchParams.city.trim()}%`);[m
+   }[m
+[31m-  if (searchParams?.state?.trim()) {[m
+[31m-    query = query.ilike("state", `%${searchParams.state.trim()}%`);[m
+[31m-    countQuery = countQuery.ilike("state", `%${searchParams.state.trim()}%`);[m
+[32m+[m[32m  if (resolvedSearchParams.state?.trim()) {[m
+[32m+[m[32m    query = query.ilike("state", `%${resolvedSearchParams.state.trim()}%`);[m
+[32m+[m[32m    countQuery = countQuery.ilike("state", `%${resolvedSearchParams.state.trim()}%`);[m
+   }[m
+ [m
+[31m-  const bMin = parseYearFilter(searchParams?.birth_year_min);[m
+[31m-  const bMax = parseYearFilter(searchParams?.birth_year_max);[m
+[31m-  const dMin = parseYearFilter(searchParams?.death_year_min);[m
+[31m-  const dMax = parseYearFilter(searchParams?.death_year_max);[m
+[32m+[m[32m  const bMin = parseYearFilter(resolvedSearchParams.birth_year_min);[m
+[32m+[m[32m  const bMax = parseYearFilter(resolvedSearchParams.birth_year_max);[m
+[32m+[m[32m  const dMin = parseYearFilter(resolvedSearchParams.death_year_min);[m
+[32m+[m[32m  const dMax = parseYearFilter(resolvedSearchParams.death_year_max);[m
+   if (bMin != null) query = query.gte("birth_year", bMin);[m
+   if (bMax != null) query = query.lte("birth_year", bMax);[m
+   if (dMin != null) query = query.gte("death_year", dMin);[m
+[36m@@ -70,15 +73,15 @@[m [mexport default async function MemorialsHumansPage({[m
+   if (dMin != null) countQuery = countQuery.gte("death_year", dMin);[m
+   if (dMax != null) countQuery = countQuery.lte("death_year", dMax);[m
+ [m
+[31m-  const tagFilters = parseTagsFilterParam(searchParams?.tags);[m
+[32m+[m[32m  const tagFilters = parseTagsFilterParam(resolvedSearchParams.tags);[m
+   if (tagFilters.length > 0) {[m
+     query = query.overlaps("tags", tagFilters);[m
+     countQuery = countQuery.overlaps("tags", tagFilters);[m
+   }[m
+ [m
+[31m-  if (searchParams?.sort === "alpha") {[m
+[32m+[m[32m  if (resolvedSearchParams.sort === "alpha") {[m
+     query = query.order("full_name", { ascending: true });[m
+[31m-  } else if (searchParams?.sort === "updated") {[m
+[32m+[m[32m  } else if (resolvedSearchParams.sort === "updated") {[m
+     query = query.order("updated_at", { ascending: false });[m
+   } else {[m
+     query = query.order("created_at", { ascending: false });[m
+[36m@@ -130,11 +133,11 @@[m [mexport default async function MemorialsHumansPage({[m
+ [m
+   const basePath = "/memorials/humans";[m
+   const hasFilters =[m
+[31m-    searchParams?.search?.trim() ||[m
+[31m-    searchParams?.city?.trim() ||[m
+[31m-    searchParams?.state?.trim() ||[m
+[31m-    (searchParams?.sort && searchParams.sort !== "recent") ||[m
+[31m-    directoryHasAdvancedFilters(searchParams);[m
+[32m+[m[32m    resolvedSearchParams.search?.trim() ||[m
+[32m+[m[32m    resolvedSearchParams.city?.trim() ||[m
+[32m+[m[32m    resolvedSearchParams.state?.trim() ||[m
+[32m+[m[32m    (resolvedSearchParams.sort && resolvedSearchParams.sort !== "recent") ||[m
+[32m+[m[32m    directoryHasAdvancedFilters(resolvedSearchParams);[m
+ [m
+   return ([m
+     <MemorialPageShell[m
+[36m@@ -145,15 +148,15 @@[m [mexport default async function MemorialsHumansPage({[m
+     >[m
+       <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>[m
+         <DirectoryFilters[m
+[31m-          currentSearch={searchParams?.search}[m
+[31m-          currentCity={searchParams?.city}[m
+[31m-          currentState={searchParams?.state}[m
+[31m-          currentSort={searchParams?.sort}[m
+[31m-          currentBirthYearMin={searchParams?.birth_year_min}[m
+[31m-          currentBirthYearMax={searchParams?.birth_year_max}[m
+[31m-          currentDeathYearMin={searchParams?.death_year_min}[m
+[31m-          currentDeathYearMax={searchParams?.death_year_max}[m
+[31m-          currentTags={searchParams?.tags}[m
+[32m+[m[32m          currentSearch={resolvedSearchParams.search}[m
+[32m+[m[32m          currentCity={resolvedSearchParams.city}[m
+[32m+[m[32m          currentState={resolvedSearchParams.state}[m
+[32m+[m[32m          currentSort={resolvedSearchParams.sort}[m
+[32m+[m[32m          currentBirthYearMin={resolvedSearchParams.birth_year_min}[m
+[32m+[m[32m          currentBirthYearMax={resolvedSearchParams.birth_year_max}[m
+[32m+[m[32m          currentDeathYearMin={resolvedSearchParams.death_year_min}[m
+[32m+[m[32m          currentDeathYearMax={resolvedSearchParams.death_year_max}[m
+[32m+[m[32m          currentTags={resolvedSearchParams.tags}[m
+         />[m
+ [m
+         {list.length === 0 ? ([m
+[36m@@ -198,7 +201,7 @@[m [mexport default async function MemorialsHumansPage({[m
+           prevHref={[m
+             hasPrev[m
+               ? `${basePath}${buildMemorialDirectoryQuerySt

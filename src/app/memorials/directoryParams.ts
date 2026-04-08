@@ -14,6 +14,17 @@ export type MemorialDirectorySearchParams = {
   tags?: string;
 };
 
+export type MemorialDirectorySearchParamsInput =
+  | MemorialDirectorySearchParams
+  | Promise<MemorialDirectorySearchParams>;
+
+export async function resolveMemorialDirectorySearchParams(
+  input: MemorialDirectorySearchParamsInput | undefined
+): Promise<MemorialDirectorySearchParams> {
+  if (!input) return {};
+  return await input;
+}
+
 export function parseYearFilter(
   value: string | undefined
 ): number | null {
