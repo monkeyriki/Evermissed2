@@ -5,6 +5,7 @@ import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { replaceMemorialGalleryRows } from "@/app/memorials/actions/syncMemorialGallery";
 import { normalizeTagArray } from "@/lib/memorialTags";
 import { getEffectiveHostingPlan } from "@/lib/memorialHostingPlan";
+import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 
 type UpdateMemorialInput = {
   id: string;
@@ -79,7 +80,10 @@ export async function updateMemorialAction(
     visibility: input.visibility,
     is_draft: input.status === "draft",
     story: input.story,
-    cover_image_url: input.coverImageUrl
+    cover_image_url: resolveMemorialCardCoverUrl(
+      input.coverImageUrl,
+      input.galleryImageUrls?.[0] ?? null
+    )
   };
 
   updates.date_of_birth = input.dateOfBirth ?? null;

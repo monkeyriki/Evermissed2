@@ -5,6 +5,7 @@ import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { replaceMemorialGalleryRows } from "@/app/memorials/actions/syncMemorialGallery";
 import { normalizeTagArray } from "@/lib/memorialTags";
 import { assertIpNotBanned } from "@/lib/ipBanCheck";
+import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 
 export type CreateMemorialInput = {
   type: "human" | "pet";
@@ -130,7 +131,10 @@ export async function createMemorialAction(
     password_hash,
     is_draft,
     story: input.story ?? null,
-    cover_image_url: input.coverImageUrl ?? null,
+    cover_image_url: resolveMemorialCardCoverUrl(
+      input.coverImageUrl,
+      input.galleryImageUrls?.[0] ?? null
+    ),
     tags: normalizeTagArray(input.tags)
   };
 
