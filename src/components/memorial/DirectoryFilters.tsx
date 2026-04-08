@@ -15,7 +15,7 @@ export type DirectoryFiltersProps = {
   currentTags?: string;
 };
 
-const DEBOUNCE_MS = 800;
+const DEBOUNCE_MS = 1400;
 
 export default function DirectoryFilters({
   currentSearch = "",
