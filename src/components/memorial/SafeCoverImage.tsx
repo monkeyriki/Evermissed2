@@ -1,5 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
+import { MEMORIAL_CARD_COVER_PLACEHOLDER } from "@/lib/memorialCardCover";
+
 type SafeCoverImageProps = {
   src: string;
   alt?: string;
@@ -16,15 +20,23 @@ export function SafeCoverImage({
   loading = "lazy",
   decoding = "async"
 }: SafeCoverImageProps) {
+  const [currentSrc, setCurrentSrc] = useState(src);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+  }, [src]);
+
   return (
     // eslint-disable-next-line @next/next/no-img-element -- remote Supabase URLs vary by project
     <img
-      src={src}
+      src={currentSrc}
       alt={alt}
       loading={loading}
       decoding={decoding}
-      onError={(e) => {
-        e.currentTarget.style.display = "none";
+      onError={() => {
+        setCurrentSrc((prev) =>
+          prev === MEMORIAL_CARD_COVER_PLACEHOLDER ? prev : MEMORIAL_CARD_COVER_PLACEHOLDER
+        );
       }}
       className={className}
     />

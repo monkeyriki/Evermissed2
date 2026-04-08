@@ -14,6 +14,7 @@ import {
 import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
 import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
 import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
+import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
 
 export default async function MemorialsIndexPage({
   searchParams
@@ -92,6 +93,10 @@ export default async function MemorialsIndexPage({
   const memorialIds = list.map((m) => m.id);
   const tributeCountByMemorialId = new Map<string, number>();
   const photoCountByMemorialId = new Map<string, number>();
+  const firstGalleryByMemorialId =
+    memorialIds.length > 0
+      ? await fetchFirstGalleryImageUrlByMemorialId(supabase, memorialIds)
+      : new Map<string, string>();
 
   if (memorialIds.length > 0) {
     const { data: tributeRows } = await supabase
@@ -195,6 +200,7 @@ export default async function MemorialsIndexPage({
               tributeCount={tributeCountByMemorialId.get(m.id) ?? 0}
               photosCount={photoCountByMemorialId.get(m.id) ?? 0}
               coverImageUrl={m.cover_image_url}
+              firstGalleryImageUrl={firstGalleryByMemorialId.get(m.id)}
             />
           ))}
         </div>

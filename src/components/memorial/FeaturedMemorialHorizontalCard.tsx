@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Heart, Image as ImageIcon } from "lucide-react";
 
 import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
+import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
 
 type MemorialType = MemorialDbType;
@@ -16,6 +17,7 @@ export type FeaturedMemorialHorizontalCardProps = {
   tributeCount?: number;
   photosCount?: number;
   coverImageUrl?: string | null;
+  firstGalleryImageUrl?: string | null;
 };
 
 function formatFullDate(date?: string | null): string | null {
@@ -52,7 +54,8 @@ export function FeaturedMemorialHorizontalCard({
   slug,
   tributeCount = 0,
   photosCount = 0,
-  coverImageUrl
+  coverImageUrl,
+  firstGalleryImageUrl
 }: FeaturedMemorialHorizontalCardProps) {
   const label = memorialCategorySingular(type);
   const yBirth = formatFullDate(dateOfBirth);
@@ -60,7 +63,7 @@ export function FeaturedMemorialHorizontalCard({
   const dateText =
     yBirth || yDeath ? `${yBirth ?? "—"} — ${yDeath ?? "—"}` : "—";
   const summary = plainTextSummary(description);
-  const cover = coverImageUrl?.trim() || null;
+  const coverSrc = resolveMemorialCardCoverUrl(coverImageUrl, firstGalleryImageUrl);
 
   return (
     <Link
@@ -75,12 +78,10 @@ export function FeaturedMemorialHorizontalCard({
         >
           <span className="font-serif text-sm font-medium tracking-wide">{label}</span>
         </div>
-        {cover ? (
-          <SafeCoverImage
-            src={cover}
-            className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
-          />
-        ) : null}
+        <SafeCoverImage
+          src={coverSrc}
+          className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
         <div className="min-w-0">

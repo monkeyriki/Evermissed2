@@ -6,6 +6,7 @@ import { WhyChooseUsSection } from "@/components/marketing/WhyChooseUsSection";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { FeaturedMemorialHorizontalCard } from "@/components/memorial/FeaturedMemorialHorizontalCard";
 import { HomeClosingCtaSection } from "@/components/marketing/HomeClosingCtaSection";
+import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
 
 const HOME_MEMORIAL_LIMIT = 4;
 
@@ -46,6 +47,10 @@ export default async function HomePage() {
   const memorialIds = memorials.map((m) => m.id);
   const tributeCountByMemorialId = new Map<string, number>();
   const photoCountByMemorialId = new Map<string, number>();
+  const firstGalleryByMemorialId =
+    memorialIds.length > 0
+      ? await fetchFirstGalleryImageUrlByMemorialId(supabase, memorialIds)
+      : new Map<string, string>();
 
   if (memorialIds.length > 0) {
     const { data: tributeRows } = await supabase
@@ -205,6 +210,7 @@ export default async function HomePage() {
                       tributeCount={tributesDisplay}
                       photosCount={photosDisplay}
                       coverImageUrl={m.cover_image_url}
+                      firstGalleryImageUrl={firstGalleryByMemorialId.get(m.id)}
                     />
                   );
                 })}

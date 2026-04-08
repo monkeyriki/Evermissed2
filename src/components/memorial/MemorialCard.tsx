@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Heart, Image as ImageIcon, MapPin } from "lucide-react";
 
 import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
+import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
 
 type MemorialType = MemorialDbType;
@@ -19,6 +20,8 @@ export type MemorialCardProps = {
   photosCount?: number;
   /** Public cover image URL (e.g. Supabase storage). */
   coverImageUrl?: string | null;
+  /** First gallery image when cover is empty (set by directory pages). */
+  firstGalleryImageUrl?: string | null;
 };
 
 function formatFullDate(date?: string | null): string | null {
@@ -57,7 +60,8 @@ export default function MemorialCard({
   tags = [],
   tributeCount = 0,
   photosCount = 0,
-  coverImageUrl
+  coverImageUrl,
+  firstGalleryImageUrl
 }: MemorialCardProps) {
   const label = memorialCategorySingular(type);
   const yBirth = formatFullDate(dateOfBirth);
@@ -68,7 +72,7 @@ export default function MemorialCard({
       : "—";
   const summary = plainTextSummary(description);
 
-  const cover = coverImageUrl?.trim() || null;
+  const coverSrc = resolveMemorialCardCoverUrl(coverImageUrl, firstGalleryImageUrl);
 
   return (
     <Link
@@ -87,12 +91,10 @@ export default function MemorialCard({
               {label}
             </span>
           </div>
-          {cover ? (
-            <SafeCoverImage
-              src={cover}
-              className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
-            />
-          ) : null}
+          <SafeCoverImage
+            src={coverSrc}
+            className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
+          />
         </div>
         <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-5">
           <div className="min-w-0 flex-1">
