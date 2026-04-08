@@ -193,11 +193,9 @@ export default async function HomePage() {
           ) : (
             <>
               <div className="mt-10 grid items-stretch gap-6 sm:grid-cols-2">
-                {memorials.map((m, index) => {
+                {memorials.map((m) => {
                   const tributeReal = tributeCountByMemorialId.get(m.id) ?? 0;
                   const photoReal = photoCountByMemorialId.get(m.id) ?? 0;
-                  const photosDisplay = Math.max(photoReal, 180 + index * 29);
-                  const tributesDisplay = Math.max(tributeReal, 50 + index * 11);
                   return (
                     <FeaturedMemorialHorizontalCard
                       key={m.id}
@@ -207,8 +205,8 @@ export default async function HomePage() {
                       dateOfBirth={m.date_of_birth}
                       dateOfDeath={m.date_of_death}
                       description={m.story}
-                      tributeCount={tributesDisplay}
-                      photosCount={photosDisplay}
+                      tributeCount={tributeReal}
+                      photosCount={photoReal}
                       coverImageUrl={m.cover_image_url}
                       firstGalleryImageUrl={firstGalleryByMemorialId.get(m.id)}
                     />
