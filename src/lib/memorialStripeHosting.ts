@@ -79,6 +79,71 @@ export function hostingTargetForSku(
 }
 
 /**
+ * Lifetime benefit: award one premium candle with spotlight, idempotent per checkout session.
+ */
+async function awardLifetimePremiumCandle(
+  supabase: { from: (t: string) => any },
+  memorialId: string,
+  ownerId: string,
+  sessionId: string
+): Promise<void> {
+  const bonusOrderId = `lifetime_bonus:${sessionId}`;
+
+  const { data: existingBonus } = await supabase
+    .from("virtual_tributes")
+    .select("id")
+    .eq("order_id", bonusOrderId)
+    .maybeSingle();
+  if (existingBonus) return;
+
+  // Prefer a premium candle item; fallback to any active premium item.
+  let { data: premiumItem } = await supabase
+    .from("store_items")
+    .select("id, name, is_premium, highlight_duration_days")
+    .eq("is_active", true)
+    .eq("is_premium", true)
+    .ilike("name", "%candle%")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (!premiumItem) {
+    const { data: fallbackPremiumItem } = await supabase
+      .from("store_items")
+      .select("id, name, is_premium, highlight_duration_days")
+      .eq("is_active", true)
+      .eq("is_premium", true)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    premiumItem = fallbackPremiumItem;
+  }
+
+  if (!premiumItem?.id) return;
+
+  let highlightDays = Number(premiumItem.highlight_duration_days ?? 30);
+  if (!Number.isFinite(highlightDays)) highlightDays = 30;
+  highlightDays = Math.min(365, Math.max(1, Math.floor(highlightDays)));
+  const highlightUntil = new Date(
+    Date.now() + highlightDays * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  const { error: tributeErr } = await supabase.from("virtual_tributes").insert({
+    memorial_id: memorialId,
+    purchaser_id: ownerId,
+    message: "Lifetime plan benefit: Premium Candle with spotlight.",
+    order_id: bonusOrderId,
+    store_item_id: premiumItem.id,
+    guest_name: null,
+    is_approved: true,
+    highlight_until: highlightUntil
+  });
+  if (tributeErr) {
+    console.error("lifetime bonus tribute insert failed:", tributeErr);
+  }
+}
+
+/**
  * Idempotent: same session id only applies once per memorial.
  * Verifies memorial owner matches metadata.
  */
@@ -145,6 +210,7 @@ export async function applyMemorialHostingFromCheckoutSession(
       console.error("memorial hosting lifetime update failed:", upErr);
       return { ok: false, error: "DB update failed" };
     }
+    await awardLifetimePremiumCandle(supabase, memorialId, ownerId, sessionId);
     return { ok: true };
   }
 
