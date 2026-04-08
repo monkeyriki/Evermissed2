@@ -7,6 +7,11 @@ body {
   height: 100%;
 }
 
+/* Sticky SiteHeader: in-page anchors (#how-it-works, #why-evermissed, …) scroll with clearance */
+html {
+  scroll-padding-top: 7rem;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

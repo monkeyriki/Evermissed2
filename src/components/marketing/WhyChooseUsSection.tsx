@@ -13,7 +13,7 @@ export function WhyChooseUsSection() {
   return (
     <section
       id="why-evermissed"
-      className="relative scroll-mt-28 overflow-hidden border-b border-[#e8e6e3]/50 bg-[#fdfcfa] py-14 sm:py-16 md:py-20"
+      className="relative overflow-hidden border-b border-[#e8e6e3]/50 bg-[#fdfcfa] py-14 sm:py-16 md:py-20"
       aria-labelledby="why-choose-us-heading"
     >
       <div className="absolute inset-0 bg-gradient-to-b from-[#fdfcfa] via-[#faf8f5] to-[#f5f3f0]" aria-hidden />

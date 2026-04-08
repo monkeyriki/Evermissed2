@@ -38,7 +38,7 @@ export function CreatingMemorialStepsSection() {
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-28 border-b border-[#ebe8e4]/80 bg-white py-14 sm:py-16 md:py-20"
+      className="border-b border-[#ebe8e4]/80 bg-white py-14 sm:py-16 md:py-20"
       aria-labelledby="creating-memorial-steps-heading"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">

@@ -227,7 +227,7 @@ export default async function HomePage() {
 
       <section
         id="testimonials"
-        className="mx-auto mt-14 max-w-6xl scroll-mt-28 px-4 py-14 sm:mt-16 sm:py-16 md:py-20"
+        className="mx-auto mt-14 max-w-6xl px-4 py-14 sm:mt-16 sm:py-16 md:py-20"
         aria-labelledby="testimonials-heading"
       >
         <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
