@@ -546,12 +546,12 @@ export function SingleMemorialClient({
 
         {/* Cover photo — full image visible (letterboxed if needed) */}
         <section className="space-y-3">
-          <div className="relative flex justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:p-2">
+          <div className="relative h-56 overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:h-72 sm:p-2">
             <SafeCoverImage
               src={coverSrc}
               alt={memorial.full_name}
               loading="eager"
-              className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] max-h-[min(75vh,720px)] object-contain sm:inset-2 sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)]"
+              className="h-full w-full rounded-lg object-cover"
             />
           </div>
         </section>
