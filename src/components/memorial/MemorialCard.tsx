@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Heart, Image as ImageIcon, MapPin } from "lucide-react";
 
 import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
+import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
 
 type MemorialType = MemorialDbType;
 
@@ -87,15 +88,8 @@ export default function MemorialCard({
             </span>
           </div>
           {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element -- remote Supabase URLs vary by project
-            <img
+            <SafeCoverImage
               src={cover}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
               className="absolute inset-0 h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.02]"
             />
           ) : null}
