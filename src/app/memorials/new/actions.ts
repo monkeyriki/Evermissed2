@@ -22,6 +22,8 @@ export type CreateMemorialInput = {
   /** Additional photos (not cover); max 24 URLs */
   galleryImageUrls?: string[];
   tags?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export type CreateMemorialResult =
@@ -176,7 +178,9 @@ export async function createMemorialAction(
         input.coverImageUrl,
         input.galleryImageUrls?.[0] ?? null
       ),
-      tags: normalizeTagArray(input.tags)
+      tags: normalizeTagArray(input.tags),
+      seo_title: input.seoTitle?.trim() || null,
+      seo_description: input.seoDescription?.trim() || null
     };
   }
 

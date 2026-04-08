@@ -45,7 +45,9 @@ export default function MemorialNewClient({
         story: data.story,
         coverImageUrl: data.coverImageUrl,
         galleryImageUrls: data.galleryImageUrls ?? [],
-        tags: data.tags ?? []
+        tags: data.tags ?? [],
+        seoTitle: data.seoTitle,
+        seoDescription: data.seoDescription
       });
     } catch (e: unknown) {
       setServerError(
