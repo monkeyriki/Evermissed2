@@ -734,7 +734,7 @@ export default function MemorialForm({
                   {effectiveHostingPlan === "lifetime" ? "Lifetime" : "Premium"} plan
                 </p>
                 <p className="mt-1 text-xs text-emerald-800">
-                  Platform ads are not shown on this memorial. Manage billing from{" "}
+                  Platform ads are automatically disabled on this memorial. Manage billing from{" "}
                   <Link
                     href={`/memorials/${slug}/upgrade`}
                     className="font-medium underline underline-offset-2"
@@ -755,17 +755,12 @@ export default function MemorialForm({
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-slate-800">
-                        Hide platform ads
-                      </span>
-                      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-purple-800">
-                        Premium or Lifetime
-                      </span>
-                    </div>
+                    <span className="text-sm font-medium text-slate-800">
+                      Ads are managed globally by Super Admin
+                    </span>
                     <p className="text-xs leading-relaxed text-slate-600">
-                      This feature is exclusive to Premium or Lifetime plans. Upgrade this memorial
-                      to permanently remove platform ads.
+                      On Basic plans, ad visibility follows the global Admin setting. Premium and
+                      Lifetime memorials automatically disable platform ads.
                     </p>
                     {isEdit && slug.trim() ? (
                       <Link
