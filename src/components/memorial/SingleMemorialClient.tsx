@@ -25,7 +25,9 @@ import { generateQRAction } from "@/app/memorials/[slug]/qr/actions";
 import { MemorialStoryContent } from "@/components/memorial/MemorialStoryContent";
 import { AdSenseSlot } from "@/components/ads/AdSenseSlot";
 import { ReportContentModal } from "@/components/memorial/ReportContentModal";
+import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
 import type { MemorialAdsForClient } from "@/lib/memorialAds";
+import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 import {
   memorialCategorySingular,
   type MemorialDbType
@@ -467,6 +469,10 @@ export function SingleMemorialClient({
   const displayTags = (memorial.tags ?? []).filter(
     (t): t is string => typeof t === "string" && t.trim().length > 0
   );
+  const coverSrc = resolveMemorialCardCoverUrl(
+    memorial.cover_image_url,
+    galleryMedia[0]?.image_url ?? null
+  );
 
   return (
     <div className="relative min-h-screen overflow-hidden px-4 py-10">
@@ -541,28 +547,12 @@ export function SingleMemorialClient({
         {/* Cover photo — full image visible (letterboxed if needed) */}
         <section className="space-y-3">
           <div className="relative flex justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:p-2">
-            {memorial.cover_image_url ? (
-              <>
-                <div className="flex h-48 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-300">
-                  No photo yet
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={memorial.cover_image_url}
-                  alt={memorial.full_name}
-                  loading="eager"
-                  decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                  className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] max-h-[min(75vh,720px)] object-contain sm:inset-2 sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)]"
-                />
-              </>
-            ) : (
-              <div className="flex h-48 w-full items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-300">
-                No photo yet
-              </div>
-            )}
+            <SafeCoverImage
+              src={coverSrc}
+              alt={memorial.full_name}
+              loading="eager"
+              className="absolute inset-1 h-[calc(100%-0.5rem)] w-[calc(100%-0.5rem)] max-h-[min(75vh,720px)] object-contain sm:inset-2 sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)]"
+            />
           </div>
         </section>
 
