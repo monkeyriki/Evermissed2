@@ -27,6 +27,9 @@ export type CreateMemorialInput = {
 export type CreateMemorialResult =
   | { ok: true; slug: string }
   | { ok: false; error: string };
+export type CheckMemorialSlugResult =
+  | { ok: true; available: boolean; normalizedSlug: string; suggestion?: string }
+  | { ok: false; error: string };
 
 const BCRYPT_ROUNDS = 12;
 
@@ -66,6 +69,42 @@ async function allocateUniqueMemorialSlug(
   throw new Error("Could not allocate a unique memorial URL.");
 }
 
+export async function checkMemorialSlugAvailabilityAction(
+  rawSlug: string
+): Promise<CheckMemorialSlugResult> {
+  const supabase = await getSupabaseServerClient();
+  const normalizedSlug = slugifyBase(rawSlug);
+  if (!normalizedSlug) {
+    return { ok: false, error: "Invalid memorial URL (slug)." };
+  }
+
+  const { data, error } = await supabase
+    .from("memorials")
+    .select("id")
+    .eq("slug", normalizedSlug)
+    .maybeSingle();
+
+  if (error) {
+    return { ok: false, error: "Failed checking memorial URL availability." };
+  }
+
+  if (!data) {
+    return { ok: true, available: true, normalizedSlug };
+  }
+
+  try {
+    const suggestion = await allocateUniqueMemorialSlug(supabase, normalizedSlug);
+    return {
+      ok: true,
+      available: false,
+      normalizedSlug,
+      suggestion
+    };
+  } catch {
+    return { ok: true, available: false, normalizedSlug };
+  }
+}
+
 export async function createMemorialAction(
   input: CreateMemorialInput
 ): Promise<CreateMemorialResult> {
@@ -82,6 +121,7 @@ export async function createMemorialAction(
   if (!user) {
     return { ok: false, error: "You must be signed in to create a memorial." };
   }
+  const userId = user.id;
 
   const requestedSlug = input.slug.trim();
   if (!requestedSlug) {
@@ -119,34 +159,64 @@ export async function createMemorialAction(
     };
   }
 
-  const insertRow = {
-    owner_id: user.id,
-    type: input.type,
-    full_name: input.fullName.trim(),
-    slug,
-    date_of_birth: input.dateOfBirth || null,
-    date_of_death: input.dateOfDeath || null,
-    city: input.city?.trim() || null,
-    visibility: input.visibility,
-    password_hash,
-    is_draft,
-    story: input.story ?? null,
-    cover_image_url: resolveMemorialCardCoverUrl(
-      input.coverImageUrl,
-      input.galleryImageUrls?.[0] ?? null
-    ),
-    tags: normalizeTagArray(input.tags)
-  };
+  function buildInsertRow(nextSlug: string) {
+    return {
+      owner_id: userId,
+      type: input.type,
+      full_name: input.fullName.trim(),
+      slug: nextSlug,
+      date_of_birth: input.dateOfBirth || null,
+      date_of_death: input.dateOfDeath || null,
+      city: input.city?.trim() || null,
+      visibility: input.visibility,
+      password_hash,
+      is_draft,
+      story: input.story ?? null,
+      cover_image_url: resolveMemorialCardCoverUrl(
+        input.coverImageUrl,
+        input.galleryImageUrls?.[0] ?? null
+      ),
+      tags: normalizeTagArray(input.tags)
+    };
+  }
 
   // Logs appear in the terminal where `npm run dev` runs (not the browser console).
   console.log("[createMemorial] auth.uid context: user.id =", user.id);
-  console.log("[createMemorial] insert payload:", JSON.stringify(insertRow, null, 2));
 
-  const { data, error } = await supabase
-    .from("memorials")
-    .insert(insertRow)
-    .select("id, slug, owner_id, full_name, is_draft")
-    .maybeSingle();
+  let data:
+    | {
+        id: string;
+        slug: string;
+        owner_id: string;
+        full_name: string;
+        is_draft: boolean;
+      }
+    | null = null;
+  let error: {
+    code?: string;
+    details?: string;
+    hint?: string;
+    message: string;
+  } | null = null;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const insertRow = buildInsertRow(slug);
+    console.log("[createMemorial] insert payload:", JSON.stringify(insertRow, null, 2));
+    const result = await supabase
+      .from("memorials")
+      .insert(insertRow)
+      .select("id, slug, owner_id, full_name, is_draft")
+      .maybeSingle();
+    data = result.data;
+    error = result.error;
+    if (!error) break;
+    if (error.code !== "23505") break;
+    try {
+      slug = await allocateUniqueMemorialSlug(supabase, `${slug}-${attempt + 1}`);
+    } catch {
+      break;
+    }
+  }
 
   console.log("[createMemorial] Supabase insert data:", data);
   console.log("[createMemorial] Supabase insert error:", error);
@@ -164,7 +234,11 @@ export async function createMemorialAction(
     console.log("[createMemorial] full error object:", JSON.stringify(error, null, 2));
 
     if (error.code === "23505") {
-      return { ok: false, error: "Please retry saving. A new unique URL will be generated." };
+      return {
+        ok: false,
+        error:
+          "This memorial URL is already taken. Please edit the URL field and try again."
+      };
     }
 
     // Surface DB/RLS/FK messages so you can debug in the UI too

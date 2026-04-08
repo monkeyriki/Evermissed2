@@ -14,6 +14,7 @@ import {
   Shield
 } from "lucide-react";
 import { uploadCoverImageAction } from "@/app/memorials/actions/uploadCoverImage";
+import { checkMemorialSlugAvailabilityAction } from "@/app/memorials/new/actions";
 import { normalizeTagsFromInput, tagsToInputString } from "@/lib/memorialTags";
 import { sanitizeMemorialStory } from "@/lib/sanitizeMemorialStory";
 import MemorialStoryEditor, {
@@ -98,6 +99,7 @@ const DEFAULT_SHELL_SUBTITLE = "Honor and remember those who meant so much.";
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const SEO_TITLE_RECOMMENDED = 60;
 const SEO_DESCRIPTION_RECOMMENDED = 160;
+const SLUG_CHECK_DEBOUNCE_MS = 500;
 
 export default function MemorialForm({
   mode,
@@ -139,6 +141,9 @@ export default function MemorialForm({
   const [seoDescription, setSeoDescription] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [slugChecking, setSlugChecking] = useState(false);
+  const [slugHint, setSlugHint] = useState<string | null>(null);
+  const [slugHintTone, setSlugHintTone] = useState<"neutral" | "good" | "warn">("neutral");
 
   const maxGalleryImages = useMemo(() => {
     if (isEdit && initialData) {
@@ -189,6 +194,42 @@ export default function MemorialForm({
       setSlug(generateSlug(fullName));
     }
   }, [fullName, slugManuallyEdited, isEdit]);
+
+  useEffect(() => {
+    if (isEdit) return;
+    const cleaned = generateSlug(slug);
+    if (!cleaned.trim()) {
+      setSlugHint(null);
+      setSlugChecking(false);
+      return;
+    }
+    const t = setTimeout(async () => {
+      setSlugChecking(true);
+      try {
+        const res = await checkMemorialSlugAvailabilityAction(cleaned);
+        if (!res.ok) {
+          setSlugHint("Could not verify URL availability right now.");
+          setSlugHintTone("neutral");
+          return;
+        }
+        if (res.available) {
+          setSlugHint("URL available");
+          setSlugHintTone("good");
+          return;
+        }
+        if (res.suggestion && res.suggestion !== res.normalizedSlug) {
+          setSlugHint(`URL already taken. Suggested: ${res.suggestion}`);
+          setSlugHintTone("warn");
+          return;
+        }
+        setSlugHint("URL already taken");
+        setSlugHintTone("warn");
+      } finally {
+        setSlugChecking(false);
+      }
+    }, SLUG_CHECK_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [slug, isEdit]);
 
   const handleSlugChange = (value: string) => {
     setSlugManuallyEdited(true);
@@ -353,6 +394,19 @@ export default function MemorialForm({
               <p className="mt-1 text-xs text-slate-500">
                 Auto-generated from name; you can edit it
               </p>
+              {!isEdit && slug.trim() ? (
+                <p
+                  className={`mt-1 text-xs ${
+                    slugHintTone === "good"
+                      ? "text-emerald-700"
+                      : slugHintTone === "warn"
+                        ? "text-amber-700"
+                        : "text-slate-500"
+                  }`}
+                >
+                  {slugChecking ? "Checking URL availability..." : slugHint}
+                </p>
+              ) : null}
               {errors.slug && (
                 <p className="mt-1 text-sm text-red-600">{errors.slug}</p>
               )}
