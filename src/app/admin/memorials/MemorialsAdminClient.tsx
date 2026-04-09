@@ -2,11 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import type { ManualAwardedTributeRow } from "./actions";
 import {
+  deleteManualAwardedTributeAction,
   deleteMemorialAsAdminAction,
   manualAwardTributeAction,
-  manualGrantPlanAction
+  manualGrantPlanAction,
+  revokeHostingPlanAsAdminAction
 } from "./actions";
 
 function buildQs(q: string, pageNum: number) {
@@ -15,6 +18,17 @@ function buildQs(q: string, pageNum: number) {
   if (pageNum > 1) p.set("page", String(pageNum));
   const s = p.toString();
   return s ? `?${s}` : "";
+}
+
+function groupTributesByMemorialId(
+  rows: ManualAwardedTributeRow[]
+): Record<string, ManualAwardedTributeRow[]> {
+  const out: Record<string, ManualAwardedTributeRow[]> = {};
+  for (const r of rows) {
+    if (!out[r.memorial_id]) out[r.memorial_id] = [];
+    out[r.memorial_id].push(r);
+  }
+  return out;
 }
 
 type MemorialRow = {
@@ -37,6 +51,7 @@ type StoreItemOption = {
 
 type Props = {
   initialMemorials: MemorialRow[];
+  initialManualTributes: ManualAwardedTributeRow[];
   storeItems: StoreItemOption[];
   total: number;
   page: number;
@@ -46,6 +61,7 @@ type Props = {
 
 export default function MemorialsAdminClient({
   initialMemorials,
+  initialManualTributes,
   storeItems,
   total,
   page,
@@ -53,6 +69,16 @@ export default function MemorialsAdminClient({
   initialQuery
 }: Props) {
   const router = useRouter();
+  const [memorials, setMemorials] = useState(initialMemorials);
+  const [tributesByMemorialId, setTributesByMemorialId] = useState<
+    Record<string, ManualAwardedTributeRow[]>
+  >(() => groupTributesByMemorialId(initialManualTributes));
+
+  useEffect(() => {
+    setMemorials(initialMemorials);
+    setTributesByMemorialId(groupTributesByMemorialId(initialManualTributes));
+  }, [initialMemorials, initialManualTributes]);
+
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [grantPlanById, setGrantPlanById] = useState<
     Record<string, "" | "premium" | "lifetime">
@@ -60,6 +86,8 @@ export default function MemorialsAdminClient({
   const [awardItemById, setAwardItemById] = useState<Record<string, string>>({});
   const [grantingPlanId, setGrantingPlanId] = useState<string | null>(null);
   const [awardingId, setAwardingId] = useState<string | null>(null);
+  const [revokingPlanId, setRevokingPlanId] = useState<string | null>(null);
+  const [removingTributeId, setRemovingTributeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -88,7 +116,12 @@ export default function MemorialsAdminClient({
       setError(res.error ?? "Delete failed.");
       return;
     }
-    startTransition(() => router.refresh());
+    setMemorials((prev) => prev.filter((m) => m.id !== id));
+    setTributesByMemorialId((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
   };
 
   const onGrantPlan = async (m: MemorialRow) => {
@@ -112,7 +145,46 @@ export default function MemorialsAdminClient({
       setError(res.error ?? "Failed to grant plan.");
       return;
     }
-    startTransition(() => router.refresh());
+    setMemorials((prev) =>
+      prev.map((row) =>
+        row.id === res.memorial.id
+          ? {
+              ...row,
+              hosting_plan: res.memorial.hosting_plan,
+              plan_expires_at: res.memorial.plan_expires_at
+            }
+          : row
+      )
+    );
+  };
+
+  const onRevokePlan = async (m: MemorialRow) => {
+    if (
+      !window.confirm(
+        `Revoke premium hosting for “${m.full_name}” and reset to Basic?`
+      )
+    ) {
+      return;
+    }
+    setError(null);
+    setRevokingPlanId(m.id);
+    const res = await revokeHostingPlanAsAdminAction(m.id);
+    setRevokingPlanId(null);
+    if (!res.ok) {
+      setError(res.error ?? "Failed to revoke plan.");
+      return;
+    }
+    setMemorials((prev) =>
+      prev.map((row) =>
+        row.id === res.memorial.id
+          ? {
+              ...row,
+              hosting_plan: res.memorial.hosting_plan,
+              plan_expires_at: res.memorial.plan_expires_at
+            }
+          : row
+      )
+    );
   };
 
   const onAwardTribute = async (m: MemorialRow) => {
@@ -136,8 +208,34 @@ export default function MemorialsAdminClient({
       setError(res.error ?? "Failed to award tribute.");
       return;
     }
-    startTransition(() => router.refresh());
+    const t = res.tribute;
+    setTributesByMemorialId((prev) => ({
+      ...prev,
+      [t.memorial_id]: [...(prev[t.memorial_id] ?? []), t]
+    }));
   };
+
+  const onRemoveTribute = async (tributeId: string, memorialId: string) => {
+    if (!window.confirm("Remove this admin-awarded tribute?")) return;
+    setError(null);
+    setRemovingTributeId(tributeId);
+    const res = await deleteManualAwardedTributeAction(tributeId);
+    setRemovingTributeId(null);
+    if (!res.ok) {
+      setError(res.error ?? "Could not remove tribute.");
+      return;
+    }
+    setTributesByMemorialId((prev) => {
+      const list = prev[memorialId] ?? [];
+      return {
+        ...prev,
+        [memorialId]: list.filter((x) => x.id !== tributeId)
+      };
+    });
+  };
+
+  const canRevokeHosting = (plan: MemorialRow["hosting_plan"]) =>
+    plan === "premium" || plan === "lifetime";
 
   return (
     <div className="space-y-4">
@@ -190,13 +288,15 @@ export default function MemorialsAdminClient({
         </p>
       )}
 
-      {initialMemorials.length === 0 ? (
+      {memorials.length === 0 ? (
         <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
           No memorials match your search.
         </p>
       ) : (
         <ul className="space-y-2">
-          {initialMemorials.map((m) => (
+          {memorials.map((m) => {
+            const manualTributes = tributesByMemorialId[m.id] ?? [];
+            return (
             <li
               key={m.id}
               className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
@@ -215,12 +315,61 @@ export default function MemorialsAdminClient({
                   {m.is_draft ? " · draft" : ""} ·{" "}
                   {new Date(m.created_at).toLocaleDateString()}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Hosting: {m.hosting_plan ?? "basic"}
-                  {m.plan_expires_at
-                    ? ` · expires ${new Date(m.plan_expires_at).toLocaleDateString()}`
-                    : ""}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                  <span>
+                    Hosting: {m.hosting_plan ?? "basic"}
+                    {m.plan_expires_at
+                      ? ` · expires ${new Date(m.plan_expires_at).toLocaleDateString()}`
+                      : ""}
+                  </span>
+                  {canRevokeHosting(m.hosting_plan) && (
+                    <button
+                      type="button"
+                      onClick={() => void onRevokePlan(m)}
+                      disabled={revokingPlanId === m.id}
+                      className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                    >
+                      {revokingPlanId === m.id ? "Revoking…" : "Revoke Plan"}
+                    </button>
+                  )}
+                </div>
+
+                {manualTributes.length > 0 && (
+                  <div className="mt-2 rounded-md border border-slate-100 bg-slate-50/80 p-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                      Admin-awarded tributes
+                    </p>
+                    <ul className="mt-1.5 space-y-1.5">
+                      {manualTributes.map((t) => (
+                        <li
+                          key={t.id}
+                          className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700"
+                        >
+                          <span className="min-w-0">
+                            <span className="font-medium text-slate-800">
+                              {t.store_item_name ?? "Store item"}
+                            </span>
+                            {t.highlight_until && (
+                              <span className="text-slate-500">
+                                {" "}
+                                · highlight until{" "}
+                                {new Date(t.highlight_until).toLocaleDateString()}
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void onRemoveTribute(t.id, m.id)}
+                            disabled={removingTributeId === t.id}
+                            className="shrink-0 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-800 hover:bg-red-100 disabled:opacity-50"
+                          >
+                            {removingTributeId === t.id ? "Removing…" : "Remove"}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Link
@@ -307,7 +456,10 @@ export default function MemorialsAdminClient({
                       <button
                         type="button"
                         onClick={() => void onAwardTribute(m)}
-                        disabled={awardingId === m.id}
+                        disabled={
+                          awardingId === m.id ||
+                          !(awardItemById[m.id] ?? "").trim()
+                        }
                         className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                       >
                         {awardingId === m.id ? "Awarding…" : "Award"}
@@ -317,7 +469,8 @@ export default function MemorialsAdminClient({
                 </div>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import type { ManualAwardedTributeRow } from "./actions";
 import MemorialsAdminClient from "./MemorialsAdminClient";
 
 const PAGE_SIZE = 25;
@@ -40,6 +41,62 @@ export default async function AdminMemorialsPage({
   const memorials = rows ?? [];
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  let initialManualTributes: ManualAwardedTributeRow[] = [];
+  if (memorials.length > 0) {
+    const memorialIds = memorials.map((m) => m.id);
+    const { data: vtRows } = await supabase
+      .from("virtual_tributes")
+      .select(
+        "id, memorial_id, created_at, highlight_until, message, store_item_id, order_id"
+      )
+      .in("memorial_id", memorialIds)
+      .like("order_id", "admin_grant%");
+
+    const filtered =
+      vtRows?.filter((r) =>
+        String((r as { order_id?: string }).order_id ?? "").startsWith(
+          "admin_grant:"
+        )
+      ) ?? [];
+
+    const storeIds = [
+      ...new Set(
+        filtered.map((r) => (r as { store_item_id: string }).store_item_id)
+      )
+    ];
+    const nameById = new Map<string, string | null>();
+    if (storeIds.length > 0) {
+      const { data: sis } = await supabase
+        .from("store_items")
+        .select("id, name")
+        .in("id", storeIds);
+      for (const s of sis ?? []) {
+        nameById.set(s.id, s.name);
+      }
+    }
+
+    initialManualTributes = filtered.map((r) => {
+      const row = r as {
+        id: string;
+        memorial_id: string;
+        created_at: string;
+        highlight_until: string | null;
+        message: string | null;
+        store_item_id: string;
+      };
+      return {
+        id: row.id,
+        memorial_id: row.memorial_id,
+        created_at: row.created_at,
+        highlight_until: row.highlight_until,
+        message: row.message,
+        store_item_id: row.store_item_id,
+        store_item_name: nameById.get(row.store_item_id) ?? null
+      };
+    });
+  }
+
   const { data: storeItems, error: storeItemsError } = await supabase
     .from("store_items")
     .select("id, name, is_premium")
@@ -62,6 +119,7 @@ export default async function AdminMemorialsPage({
       <div>
         <MemorialsAdminClient
           initialMemorials={memorials}
+          initialManualTributes={initialManualTributes}
           storeItems={storeItems ?? []}
           total={total}
           page={page}
