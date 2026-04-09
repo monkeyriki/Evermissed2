@@ -54,7 +54,9 @@ export default function MemorialsAdminClient({
 }: Props) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [grantPlanById, setGrantPlanById] = useState<Record<string, "premium" | "lifetime">>({});
+  const [grantPlanById, setGrantPlanById] = useState<
+    Record<string, "" | "premium" | "lifetime">
+  >({});
   const [awardItemById, setAwardItemById] = useState<Record<string, string>>({});
   const [grantingPlanId, setGrantingPlanId] = useState<string | null>(null);
   const [awardingId, setAwardingId] = useState<string | null>(null);
@@ -90,7 +92,11 @@ export default function MemorialsAdminClient({
   };
 
   const onGrantPlan = async (m: MemorialRow) => {
-    const plan = grantPlanById[m.id] ?? "premium";
+    const plan = grantPlanById[m.id];
+    if (plan !== "premium" && plan !== "lifetime") {
+      setError("Select a hosting plan before granting.");
+      return;
+    }
     if (
       !window.confirm(
         `Grant ${plan} hosting to “${m.full_name}”? This bypasses payment and applies immediately.`
@@ -243,22 +249,33 @@ export default function MemorialsAdminClient({
                     <p className="text-xs font-semibold text-slate-800">Grant Hosting Plan</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <select
-                        value={grantPlanById[m.id] ?? "premium"}
-                        onChange={(e) =>
+                        value={grantPlanById[m.id] ?? ""}
+                        onChange={(e) => {
+                          const v = e.target.value;
                           setGrantPlanById((prev) => ({
                             ...prev,
-                            [m.id]: e.target.value as "premium" | "lifetime"
-                          }))
-                        }
+                            [m.id]:
+                              v === ""
+                                ? ""
+                                : v === "lifetime"
+                                  ? "lifetime"
+                                  : "premium"
+                          }));
+                        }}
                         className="rounded-md border border-slate-200 px-2 py-1.5 text-xs"
                       >
+                        <option value="">Select Plan</option>
                         <option value="premium">Premium (30 days)</option>
                         <option value="lifetime">Lifetime (2099)</option>
                       </select>
                       <button
                         type="button"
                         onClick={() => void onGrantPlan(m)}
-                        disabled={grantingPlanId === m.id}
+                        disabled={
+                          grantingPlanId === m.id ||
+                          (grantPlanById[m.id] !== "premium" &&
+                            grantPlanById[m.id] !== "lifetime")
+                        }
                         className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                       >
                         {grantingPlanId === m.id ? "Granting…" : "Grant"}
