@@ -45,6 +45,8 @@ type TributeItem = {
   is_approved: boolean;
   store_item_id: string | null;
   highlight_until: string | null;
+  /** Set for paid tributes; admin grants use `admin_grant:…`. */
+  order_id?: string | null;
 };
 
 type StoreItem = {
@@ -371,6 +373,10 @@ export function SingleMemorialClient({
   };
 
   const tributeDisplayName = (t: TributeItem) => {
+    const orderId = (t.order_id ?? "").trim().toLowerCase();
+    if (orderId.startsWith("admin_grant:")) {
+      return "EverMissed Team";
+    }
     if (t.purchaser_id) return "A registered user";
     if (t.guest_name?.trim()) return t.guest_name.trim();
     return "Anonymous";

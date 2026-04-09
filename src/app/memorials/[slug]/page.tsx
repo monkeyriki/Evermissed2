@@ -248,7 +248,7 @@ export default async function MemorialSlugPage({
   const { data: tributes } = await supabase
     .from("virtual_tributes")
     .select(
-      "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until"
+      "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id"
     )
     .eq("memorial_id", memorial.id)
     .order("created_at", { ascending: false })
