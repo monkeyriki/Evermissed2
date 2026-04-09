@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMemorialCategoryLabels } from "@/components/MemorialCategoryLabelsProvider";
 import { Button } from "@/components/Button";
 import {
   bulkCreateMemorialsAction,
@@ -24,6 +25,7 @@ const emptyRow = (): RowDraft => ({
 });
 
 export function BulkCreateClient() {
+  const categoryLabels = useMemorialCategoryLabels();
   const [rows, setRows] = useState<RowDraft[]>([emptyRow()]);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -118,8 +120,8 @@ export function BulkCreateClient() {
                   })
                 }
               >
-                <option value="human">Life Tribute</option>
-                <option value="pet">Pet Tribute</option>
+                <option value="human">{categoryLabels.humanSingular}</option>
+                <option value="pet">{categoryLabels.petSingular}</option>
               </select>
             </div>
             <div>

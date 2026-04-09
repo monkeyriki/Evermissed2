@@ -5,10 +5,8 @@ import { CreditCard, Heart, LayoutGrid, Sparkles } from "lucide-react";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { Button } from "@/components/Button";
-import {
-  memorialCategorySingular,
-  MEMORIAL_CATEGORY_PLURAL
-} from "@/lib/memorialTypeLabels";
+import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
+import { memorialCategorySingular } from "@/lib/memorialTypeLabels";
 
 export const metadata: Metadata = {
   title: "Dashboard — Evermissed",
@@ -31,11 +29,14 @@ export default async function DashboardPage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const { data: memorials } = await supabase
-    .from("memorials")
-    .select("id, slug, type, full_name, visibility, is_draft, created_at")
-    .eq("owner_id", user.id)
-    .order("created_at", { ascending: false });
+  const [{ data: memorials }, categoryLabels] = await Promise.all([
+    supabase
+      .from("memorials")
+      .select("id, slug, type, full_name, visibility, is_draft, created_at")
+      .eq("owner_id", user.id)
+      .order("created_at", { ascending: false }),
+    getMemorialCategoryLabels()
+  ]);
 
   const list = memorials ?? [];
   const hasMemorials = list.length > 0;
@@ -140,7 +141,7 @@ export default async function DashboardPage() {
           <span className="text-left leading-snug">
             Browse memorials
             <span className="block text-xs font-normal text-slate-500 group-hover:text-slate-600">
-              {`${MEMORIAL_CATEGORY_PLURAL.human} & ${MEMORIAL_CATEGORY_PLURAL.pet}`}
+              {`${categoryLabels.humanPlural} & ${categoryLabels.petPlural}`}
             </span>
           </span>
         </Link>
@@ -203,7 +204,7 @@ export default async function DashboardPage() {
             {list.map((m) => {
               const typeLabel =
                 m.type === "human" || m.type === "pet"
-                  ? memorialCategorySingular(m.type)
+                  ? memorialCategorySingular(m.type, categoryLabels)
                   : m.type;
               const statusLabel = m.is_draft ? "Draft" : "Published";
               const visibilityLabel =

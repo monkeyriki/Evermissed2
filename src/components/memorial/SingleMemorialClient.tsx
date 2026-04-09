@@ -25,6 +25,7 @@ import { generateQRAction } from "@/app/memorials/[slug]/qr/actions";
 import { MemorialStoryContent } from "@/components/memorial/MemorialStoryContent";
 import { AdSenseSlot } from "@/components/ads/AdSenseSlot";
 import { ReportContentModal } from "@/components/memorial/ReportContentModal";
+import { useMemorialCategoryLabels } from "@/components/MemorialCategoryLabelsProvider";
 import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
 import type { MemorialAdsForClient } from "@/lib/memorialAds";
 import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
@@ -115,10 +116,6 @@ function formatYearRange(
   return "—";
 }
 
-function formatTypeLabel(type: MemorialType): string {
-  return memorialCategorySingular(type);
-}
-
 /** Slightly smaller title for long store item names so the card stays balanced. */
 function storeItemTitleClass(name: string): string {
   const n = name.trim().length;
@@ -176,6 +173,7 @@ export function SingleMemorialClient({
   );
   const router = useRouter();
   const searchParams = useSearchParams();
+  const categoryLabels = useMemorialCategoryLabels();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -460,7 +458,7 @@ export function SingleMemorialClient({
 
   const canEdit = canModerate;
   const visibilityLabel = formatVisibility(memorial.visibility);
-  const typeLabel = formatTypeLabel(memorial.type);
+  const typeLabel = memorialCategorySingular(memorial.type, categoryLabels);
   const yearRange = formatYearRange(
     memorial.date_of_birth,
     memorial.date_of_death

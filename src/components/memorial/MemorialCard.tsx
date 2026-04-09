@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Heart, Image as ImageIcon, MapPin } from "lucide-react";
 
+import { useMemorialCategoryLabels } from "@/components/MemorialCategoryLabelsProvider";
 import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
 import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
 import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
@@ -63,7 +64,8 @@ export default function MemorialCard({
   coverImageUrl,
   firstGalleryImageUrl
 }: MemorialCardProps) {
-  const label = memorialCategorySingular(type);
+  const categoryLabels = useMemorialCategoryLabels();
+  const label = memorialCategorySingular(type, categoryLabels);
   const yBirth = formatFullDate(dateOfBirth);
   const yDeath = formatFullDate(dateOfDeath);
   const dateText =

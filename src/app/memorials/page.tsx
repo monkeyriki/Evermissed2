@@ -13,7 +13,7 @@ import {
   type MemorialDirectorySearchParamsInput,
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
-import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
+import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
 import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
 import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
 import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
@@ -24,6 +24,7 @@ export default async function MemorialsIndexPage({
   searchParams?: MemorialDirectorySearchParamsInput;
 }) {
   const resolvedSearchParams = await resolveMemorialDirectorySearchParams(searchParams);
+  const categoryLabels = await getMemorialCategoryLabels();
   const pageSize = 12;
   const pageRaw = resolvedSearchParams.page ?? "1";
   const page = Math.max(1, Number.parseInt(pageRaw, 10) || 1);
@@ -149,13 +150,13 @@ export default async function MemorialsIndexPage({
           href="/memorials/humans"
           className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
         >
-          {MEMORIAL_CATEGORY_PLURAL.human}
+          {categoryLabels.humanPlural}
         </Link>
         <Link
           href="/memorials/pets"
           className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
         >
-          {MEMORIAL_CATEGORY_PLURAL.pet}
+          {categoryLabels.petPlural}
         </Link>
       </div>
 

@@ -13,7 +13,7 @@ import {
   type MemorialDirectorySearchParamsInput,
   type MemorialDirectorySearchParams
 } from "@/app/memorials/directoryParams";
-import { MEMORIAL_CATEGORY_PLURAL } from "@/lib/memorialTypeLabels";
+import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
 import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
 import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
 import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
@@ -24,6 +24,7 @@ export default async function MemorialsHumansPage({
   searchParams?: MemorialDirectorySearchParamsInput;
 }) {
   const resolvedSearchParams = await resolveMemorialDirectorySearchParams(searchParams);
+  const categoryLabels = await getMemorialCategoryLabels();
   const pageSize = 10;
   const pageRaw = resolvedSearchParams.page ?? "1";
   const page = Math.max(1, Number.parseInt(pageRaw, 10) || 1);
@@ -141,7 +142,7 @@ export default async function MemorialsHumansPage({
 
   return (
     <MemorialPageShell
-      title={MEMORIAL_CATEGORY_PLURAL.human}
+      title={categoryLabels.humanPlural}
       subtitle="Browse public, published memorials. Refine your search with the filters below."
       maxWidth="5xl"
       contentClassName="mt-6"

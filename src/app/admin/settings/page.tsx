@@ -1,12 +1,14 @@
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
+import CategoryLabelsSettingsSection from "./CategoryLabelsSettingsSection";
 import SettingsClient from "./SettingsClient";
 
 export default async function AdminSettingsPage() {
   const supabase = await getSupabaseServerClient();
-  const { data: settings } = await supabase
-    .from("platform_settings")
-    .select("id, key, value")
-    .order("key", { ascending: true });
+  const [{ data: settings }, categoryLabels] = await Promise.all([
+    supabase.from("platform_settings").select("id, key, value").order("key", { ascending: true }),
+    getMemorialCategoryLabels()
+  ]);
 
   return (
     <div className="space-y-6">
@@ -16,6 +18,8 @@ export default async function AdminSettingsPage() {
       <p className="text-sm text-slate-600">
         Manage global configuration values.
       </p>
+
+      <CategoryLabelsSettingsSection initial={categoryLabels} />
 
       <div>
         <SettingsClient initial={(settings ?? []) as any} />
