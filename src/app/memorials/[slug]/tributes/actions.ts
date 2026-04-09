@@ -50,6 +50,11 @@ export async function createTributeAction(
     };
   }
 
+  const lowerMessage = message.toLowerCase();
+  if (lowerMessage.includes("<script") || lowerMessage.includes("javascript:")) {
+    return { ok: false, error: "Message contains invalid content." };
+  }
+
   const guestName = input.guest_name?.trim();
   if (guestName && guestName.length > 50) {
     return {
