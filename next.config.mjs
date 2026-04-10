@@ -1,6 +1,12 @@
 import { withSentryConfig } from "@sentry/nextjs";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    serverActions: {
+      /** Default 1 MB blocks large image uploads via Server Actions (Sentry: body size limit). */
+      bodySizeLimit: "10mb"
+    }
+  },
   async headers() {
     return [
       {
