@@ -36,7 +36,7 @@ export type CheckMemorialSlugResult =
 const BCRYPT_ROUNDS = 12;
 
 function slugifyBase(input: string): string {
-  const base = input
+  const base = String(input ?? "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()

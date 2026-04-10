@@ -4,8 +4,8 @@ const MAX_TAG_LEN = 40;
 /**
  * Normalize a single tag: lowercase, hyphenated slug fragment.
  */
-export function normalizeTagToken(raw: string): string | null {
-  const t = raw
+export function normalizeTagToken(raw: string | null | undefined): string | null {
+  const t = (raw ?? "")
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "-")

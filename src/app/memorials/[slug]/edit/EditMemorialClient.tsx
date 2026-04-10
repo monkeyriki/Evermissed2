@@ -66,7 +66,8 @@ export default function EditMemorialClient({ memorial }: EditMemorialClientProps
       throw new Error(result.error || "Failed to update memorial");
     }
 
-    router.push(`/memorials/${data.slug.trim().toLowerCase()}`);
+    const pathSlug = (data.slug ?? "").trim().toLowerCase() || "memorial";
+    router.push(`/memorials/${pathSlug}`);
   }
 
   return (
@@ -76,7 +77,7 @@ export default function EditMemorialClient({ memorial }: EditMemorialClientProps
       onSubmit={handleSubmit}
       isLoading={isLoading}
       serverBanner={serverError}
-      shellSubtitle={`${memorial.full_name} · /memorials/${memorial.slug}`}
+      shellSubtitle={`${memorial.full_name?.trim() || "Memorial"} · /memorials/${(memorial.slug ?? "").trim() || "memorial"}`}
     />
   );
 }

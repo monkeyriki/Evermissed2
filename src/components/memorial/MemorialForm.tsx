@@ -87,7 +87,7 @@ interface MemorialFormProps {
 }
 
 function generateSlug(name: string): string {
-  return name
+  return String(name ?? "")
     .toLowerCase()
     .trim()
     .replace(/[^\w\s-]/g, "")

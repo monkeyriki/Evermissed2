@@ -20,7 +20,7 @@ export function textMatchesBlockedTerms(text: string, terms: string[]): boolean 
   const lower = text.toLowerCase().replace(/\s+/g, " ").trim();
 
   for (const raw of terms) {
-    const t = raw.trim().toLowerCase();
+    const t = (raw ?? "").trim().toLowerCase();
     if (!t) continue;
 
     if (/\s/.test(t)) {

@@ -25,7 +25,10 @@ export async function generateQRAction(
     data: { user }
   } = await supabase.auth.getUser();
 
-  const slugNorm = input.slug.trim().toLowerCase();
+  const slugNorm = (input.slug ?? "").trim().toLowerCase();
+  if (!slugNorm) {
+    return { ok: false, error: "Invalid memorial." };
+  }
   const { data: memorial } = await supabase
     .from("memorials")
     .select("id, slug, owner_id, is_draft")
@@ -36,7 +39,7 @@ export async function generateQRAction(
     return { ok: false, error: "Memorial not found." };
   }
 
-  if (memorial.slug.toLowerCase() !== slugNorm) {
+  if ((memorial.slug ?? "").trim().toLowerCase() !== slugNorm) {
     return { ok: false, error: "Invalid memorial." };
   }
 

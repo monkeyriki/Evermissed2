@@ -126,8 +126,9 @@ function storeItemTitleClass(name: string): string {
   return "text-base leading-snug";
 }
 
-function formatVisibility(value: string): string {
-  switch (value) {
+function formatVisibility(value: string | null | undefined): string {
+  const v = (value ?? "").trim();
+  switch (v) {
     case "public":
       return "Public";
     case "unlisted":
@@ -135,7 +136,7 @@ function formatVisibility(value: string): string {
     case "password_protected":
       return "Password Protected";
     default:
-      return value;
+      return v || "—";
   }
 }
 
@@ -180,7 +181,8 @@ export function SingleMemorialClient({
   useEffect(() => {
     if (typeof window !== "undefined") {
       // Always share/copy the canonical memorial URL (works for public + unlisted).
-      setShareUrl(`${window.location.origin}/memorials/${memorial.slug}`);
+      const s = (memorial.slug ?? "").trim();
+      setShareUrl(`${window.location.origin}/memorials/${s || "memorial"}`);
     }
   }, [memorial.slug]);
 
@@ -303,11 +305,13 @@ export function SingleMemorialClient({
   };
 
   const shareTitle = useMemo(
-    () => `In memory of ${memorial.full_name}`,
+    () => `In memory of ${memorial.full_name?.trim() || "a loved one"}`,
     [memorial.full_name]
   );
   const shareLinkLabel =
-    memorial.visibility === "unlisted" ? "Unlisted memorial link" : "Memorial link";
+    (memorial.visibility ?? "") === "unlisted"
+      ? "Unlisted memorial link"
+      : "Memorial link";
 
   const copyPageLink = async (message: string) => {
     if (!shareUrl) return;
@@ -407,7 +411,7 @@ export function SingleMemorialClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           memorial_id: memorial.id,
-          memorial_slug: memorial.slug,
+          memorial_slug: (memorial.slug ?? "").trim() || "memorial",
           store_item_id: storeItemId,
           optional_message: payModalNote.trim() || undefined
         })
@@ -436,7 +440,7 @@ export function SingleMemorialClient({
     setQrError(null);
     const result = await generateQRAction({
       memorial_id: memorial.id,
-      slug: memorial.slug
+      slug: (memorial.slug ?? "").trim() || "memorial"
     });
     setQrLoading(false);
     if (!result.ok) {
@@ -492,7 +496,7 @@ export function SingleMemorialClient({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h1 className="truncate font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                {memorial.full_name}
+                {memorial.full_name?.trim() || "Memorial"}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                 <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
@@ -553,7 +557,7 @@ export function SingleMemorialClient({
           <div className="relative h-56 overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:h-72 sm:p-2">
             <SafeCoverImage
               src={coverSrc}
-              alt={memorial.full_name}
+              alt={memorial.full_name?.trim() || "Memorial cover"}
               loading="eager"
               className="h-full w-full rounded-lg object-cover"
             />
@@ -1145,7 +1149,7 @@ export function SingleMemorialClient({
             </>
             {canEdit && (
               <Link
-                href={`/memorials/${memorial.slug}/edit`}
+                href={`/memorials/${(memorial.slug ?? "").trim() || "memorial"}/edit`}
                 className="text-sm font-medium text-slate-600 underline-offset-2 hover:underline"
               >
                 Edit memorial
@@ -1175,7 +1179,7 @@ export function SingleMemorialClient({
             </p>
             <a
               href={qrDataUrl}
-              download={`${memorial.slug}-qr.png`}
+              download={`${(memorial.slug ?? "memorial").trim() || "memorial"}-qr.png`}
               className="mt-3 inline-flex items-center justify-center rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700"
             >
               Download QR

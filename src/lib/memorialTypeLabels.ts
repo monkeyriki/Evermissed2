@@ -33,14 +33,14 @@ export const MEMORIAL_CATEGORY_SINGULAR: Record<MemorialDbType, string> = {
 };
 
 export function memorialCategoryPlural(
-  type: MemorialDbType,
+  type: MemorialDbType | null | undefined,
   labels: MemorialCategoryLabels = DEFAULT_MEMORIAL_CATEGORY_LABELS
 ): string {
   return type === "human" ? labels.humanPlural : labels.petPlural;
 }
 
 export function memorialCategorySingular(
-  type: MemorialDbType,
+  type: MemorialDbType | null | undefined,
   labels: MemorialCategoryLabels = DEFAULT_MEMORIAL_CATEGORY_LABELS
 ): string {
   return type === "human" ? labels.humanSingular : labels.petSingular;

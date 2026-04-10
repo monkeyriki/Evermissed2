@@ -19,8 +19,9 @@ const COMPRESSIBLE_TYPES = new Set([
 ]);
 
 /** Keep GIF/SVG as-is to avoid breaking animation/vector quality. */
-export function isCompressibleRasterContentType(contentType: string): boolean {
-  return COMPRESSIBLE_TYPES.has(contentType.toLowerCase());
+export function isCompressibleRasterContentType(contentType: string | null | undefined): boolean {
+  const c = (contentType ?? "").trim().toLowerCase();
+  return COMPRESSIBLE_TYPES.has(c);
 }
 
 export async function compressImageBuffer(

@@ -80,7 +80,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const slug = await resolveSlug(params);
   if (!slug) {
-    return { title: "Memorial" };
+    return { title: "Memorial Not Found" };
   }
   const supabase = await getSupabaseServerClient();
   const admin = getSupabaseAdminClient();
@@ -93,8 +93,10 @@ export async function generateMetadata({
     .maybeSingle();
 
   if (!memorial) {
-    return { title: "Memorial" };
+    return { title: "Memorial Not Found" };
   }
+
+  const displayName = memorial.full_name?.trim() || "Memorial";
 
   // Draft: no rich preview (not published for the world).
   if (memorial.is_draft) {
@@ -108,7 +110,7 @@ export async function generateMetadata({
       openGraph: {
         title: "Memorial",
         type: "website",
-        url: `${BASE_URL}/memorials/${slug}`
+        url: `${BASE_URL}/memorials/${memorial.slug ?? slug}`
       },
       twitter: { card: "summary" }
     };
@@ -123,18 +125,18 @@ export async function generateMetadata({
   );
   const fallbackTitle =
     yearRange.trim().length > 0
-      ? `${memorial.full_name} (${yearRange}) — Memorial`
-      : `${memorial.full_name} — Memorial`;
+      ? `${displayName} (${yearRange}) — Memorial`
+      : `${displayName} — Memorial`;
   const storySnippet = stripHtmlToPlainText(memorial.story).slice(0, 180);
   const fallbackDescription =
     storySnippet.length > 0
       ? storySnippet
       : yearRange.trim().length > 0
-        ? `In loving memory of ${memorial.full_name}. ${yearRange}.`
-        : `In loving memory of ${memorial.full_name}.`;
+        ? `In loving memory of ${displayName}. ${yearRange}.`
+        : `In loving memory of ${displayName}.`;
   const title = memorial.seo_title?.trim() || fallbackTitle;
   const description = memorial.seo_description?.trim() || fallbackDescription;
-  const canonicalUrl = `${BASE_URL}/memorials/${memorial.slug}`;
+  const canonicalUrl = `${BASE_URL}/memorials/${memorial.slug ?? slug}`;
   const desc160 = description.slice(0, 160);
 
   const coverRaw =
@@ -172,7 +174,7 @@ export async function generateMetadata({
         url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: memorial.full_name
+        alt: displayName
       }
     ]
   };
@@ -182,7 +184,7 @@ export async function generateMetadata({
       url: ogImageUrl,
       width: 1200,
       height: 630,
-      alt: memorial.full_name
+      alt: displayName
     }
   ];
 

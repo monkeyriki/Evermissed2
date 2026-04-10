@@ -7,6 +7,7 @@ import {
   signMemorialGateCookie
 } from "@/lib/memorialGateCookie";
 import { assertIpNotBannedFromHeaders } from "@/lib/ipBanCheck";
+import { normalizeSlugKey } from "@/lib/slugNormalize";
 
 export async function POST(
   req: NextRequest,
@@ -19,7 +20,10 @@ export async function POST(
 
   const { password } = await req.json();
   const { slug } = await context.params;
-  const normalizedSlug = slug.toLowerCase();
+  const normalizedSlug = normalizeSlugKey(slug);
+  if (!normalizedSlug) {
+    return NextResponse.json({ ok: false }, { status: 404 });
+  }
 
   const supabase = getSupabaseAdminClient();
 

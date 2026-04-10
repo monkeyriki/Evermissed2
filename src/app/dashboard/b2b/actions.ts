@@ -17,7 +17,7 @@ export type BulkCreateResult =
   | { ok: false; error: string };
 
 function slugifyBase(name: string): string {
-  const base = name
+  const base = String(name ?? "")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
