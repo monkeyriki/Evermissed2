@@ -19,15 +19,17 @@ export type FeaturedMemorialHorizontalCardProps = {
   firstGalleryImageUrl?: string | null;
 };
 
+/** Stable across SSR/CSR: fixed locale + UTC avoids hydration mismatches from `undefined` locale or TZ. */
 function formatFullDate(date?: string | null): string | null {
   if (!date || typeof date !== "string") return null;
   const s = date.trim();
   const d = new Date(s);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
-    year: "numeric"
+    year: "numeric",
+    timeZone: "UTC"
   });
 }
 
@@ -87,7 +89,12 @@ export function FeaturedMemorialHorizontalCard({
           <h2 className="font-serif text-xl font-semibold leading-snug tracking-tight text-slate-900 sm:text-[1.35rem]">
             {name}
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-slate-500">{dateText}</p>
+          <p
+            className="mt-1 text-sm leading-relaxed text-slate-500"
+            suppressHydrationWarning
+          >
+            {dateText}
+          </p>
           {summary ? (
             <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">{summary}</p>
           ) : null}
