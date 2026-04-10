@@ -7,6 +7,11 @@ import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { FeaturedMemorialHorizontalCard } from "@/components/memorial/FeaturedMemorialHorizontalCard";
 import { HomeClosingCtaSection } from "@/components/marketing/HomeClosingCtaSection";
 import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
+import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
+import {
+  memorialCategorySingular,
+  type MemorialDbType
+} from "@/lib/memorialTypeLabels";
 
 const HOME_MEMORIAL_LIMIT = 4;
 
@@ -33,6 +38,7 @@ const homeTestimonials = [
 
 export default async function HomePage() {
   const supabase = await getSupabaseServerClient();
+  const categoryLabels = await getMemorialCategoryLabels();
   const { data: memorialRows } = await supabase
     .from("memorials")
     .select(
@@ -196,12 +202,14 @@ export default async function HomePage() {
                 {memorials.map((m) => {
                   const tributeReal = tributeCountByMemorialId.get(m.id) ?? 0;
                   const photoReal = photoCountByMemorialId.get(m.id) ?? 0;
+                  const dbType: MemorialDbType =
+                    m.type === "pet" ? "pet" : "human";
                   return (
                     <FeaturedMemorialHorizontalCard
                       key={m.id}
                       slug={m.slug}
                       name={m.full_name}
-                      type={m.type === "pet" ? "pet" : "human"}
+                      typeLabel={memorialCategorySingular(dbType, categoryLabels)}
                       dateOfBirth={m.date_of_birth}
                       dateOfDeath={m.date_of_death}
                       description={m.story}

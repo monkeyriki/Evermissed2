@@ -5,14 +5,10 @@ import { Heart, Image as ImageIcon } from "lucide-react";
 
 import { SafeCoverImage } from "@/components/memorial/SafeCoverImage";
 import { resolveMemorialCardCoverUrl } from "@/lib/memorialCardCover";
-import { useMemorialCategoryLabels } from "@/components/MemorialCategoryLabelsProvider";
-import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
-
-type MemorialType = MemorialDbType;
-
 export type FeaturedMemorialHorizontalCardProps = {
   name: string;
-  type: MemorialType;
+  /** Singular category label from server (e.g. `memorialCategorySingular` + `getMemorialCategoryLabels`). Avoids calling client hooks during RSC render. */
+  typeLabel: string;
   dateOfBirth?: string | null;
   dateOfDeath?: string | null;
   description?: string | null;
@@ -50,7 +46,7 @@ function plainTextSummary(input?: string | null): string {
 /** Home featured strip: image left, copy + stats right (mockup layout). */
 export function FeaturedMemorialHorizontalCard({
   name,
-  type,
+  typeLabel,
   dateOfBirth,
   dateOfDeath,
   description,
@@ -60,8 +56,7 @@ export function FeaturedMemorialHorizontalCard({
   coverImageUrl,
   firstGalleryImageUrl
 }: FeaturedMemorialHorizontalCardProps) {
-  const categoryLabels = useMemorialCategoryLabels();
-  const label = memorialCategorySingular(type, categoryLabels);
+  const label = typeLabel;
   const yBirth = formatFullDate(dateOfBirth);
   const yDeath = formatFullDate(dateOfDeath);
   const dateText =
