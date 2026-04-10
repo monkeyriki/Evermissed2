@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Image as ImageIcon, MapPin } from "lucide-react";
+import { useState } from "react";
+import { Heart, Image as ImageIcon, Loader2, MapPin } from "lucide-react";
 
 import { useMemorialCategoryLabels } from "@/components/MemorialCategoryLabelsProvider";
 import { memorialCategorySingular, type MemorialDbType } from "@/lib/memorialTypeLabels";
@@ -52,6 +53,16 @@ function plainTextSummary(input?: string | null): string {
     .trim();
 }
 
+function isModifiedOrAuxClick(e: React.MouseEvent<HTMLAnchorElement>) {
+  return (
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey ||
+    e.button !== 0
+  );
+}
+
 export default function MemorialCard({
   name,
   type,
@@ -66,6 +77,7 @@ export default function MemorialCard({
   coverImageUrl,
   firstGalleryImageUrl
 }: MemorialCardProps) {
+  const [isNavigating, setIsNavigating] = useState(false);
   const categoryLabels = useMemorialCategoryLabels();
   const label = memorialCategorySingular(type, categoryLabels);
   const yBirth = formatFullDate(dateOfBirth);
@@ -81,10 +93,16 @@ export default function MemorialCard({
   return (
     <Link
       href={`/memorials/${slug}`}
-      className="group flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)] transition hover:shadow-[0_12px_40px_rgb(15,23,42,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07a3f]/40 focus-visible:ring-offset-2"
+      aria-busy={isNavigating}
+      onClick={(e) => {
+        if (!isModifiedOrAuxClick(e)) setIsNavigating(true);
+      }}
+      className="group relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)] transition hover:shadow-[0_12px_40px_rgb(15,23,42,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07a3f]/40 focus-visible:ring-offset-2"
       aria-label={`Open memorial for ${name}`}
     >
-      <article className="flex h-full min-h-0 w-full flex-col">
+      <article
+        className={`flex h-full min-h-0 w-full flex-col transition-opacity duration-200 ${isNavigating ? "opacity-60" : ""}`}
+      >
         {/* Hero crop: wide landscape, object-cover like reference */}
         <div className="relative aspect-[3/2] w-full shrink-0 overflow-hidden rounded-t-2xl bg-slate-100">
           <div
@@ -155,6 +173,18 @@ export default function MemorialCard({
           </div>
         </div>
       </article>
+      {isNavigating && (
+        <div
+          className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-white/65 backdrop-blur-[2px]"
+          aria-hidden
+        >
+          <Loader2
+            className="h-9 w-9 animate-spin text-[#e07a3f]"
+            strokeWidth={2}
+            aria-hidden
+          />
+        </div>
+      )}
     </Link>
   );
 }

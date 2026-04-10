@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { ManualAwardedTributeRow } from "./actions";
 import {
   deleteManualAwardedTributeAction,
@@ -90,6 +90,35 @@ export default function MemorialsAdminClient({
   const [removingTributeId, setRemovingTributeId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  /** Short-lived success line per memorial after grant/award (fields reset; avoids double-submit confusion). */
+  const [actionSuccessByMemorialId, setActionSuccessByMemorialId] = useState<
+    Record<string, string>
+  >({});
+  const successClearTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map()
+  );
+
+  const setMemorialSuccess = (memorialId: string, message: string) => {
+    const prevTimer = successClearTimers.current.get(memorialId);
+    if (prevTimer) clearTimeout(prevTimer);
+    setActionSuccessByMemorialId((prev) => ({ ...prev, [memorialId]: message }));
+    const t = setTimeout(() => {
+      setActionSuccessByMemorialId((prev) => {
+        const next = { ...prev };
+        delete next[memorialId];
+        return next;
+      });
+      successClearTimers.current.delete(memorialId);
+    }, 5000);
+    successClearTimers.current.set(memorialId, t);
+  };
+
+  useEffect(() => {
+    return () => {
+      for (const t of successClearTimers.current.values()) clearTimeout(t);
+      successClearTimers.current.clear();
+    };
+  }, []);
 
   const onSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -145,6 +174,9 @@ export default function MemorialsAdminClient({
       setError(res.error ?? "Failed to grant plan.");
       return;
     }
+    setError(null);
+    setGrantPlanById((prev) => ({ ...prev, [m.id]: "" }));
+    setMemorialSuccess(m.id, "Hosting plan granted successfully.");
     setMemorials((prev) =>
       prev.map((row) =>
         row.id === res.memorial.id
@@ -208,6 +240,9 @@ export default function MemorialsAdminClient({
       setError(res.error ?? "Failed to award tribute.");
       return;
     }
+    setError(null);
+    setAwardItemById((prev) => ({ ...prev, [m.id]: "" }));
+    setMemorialSuccess(m.id, "Virtual tribute awarded successfully.");
     const t = res.tribute;
     setTributesByMemorialId((prev) => ({
       ...prev,
@@ -236,6 +271,12 @@ export default function MemorialsAdminClient({
 
   const canRevokeHosting = (plan: MemorialRow["hosting_plan"]) =>
     plan === "premium" || plan === "lifetime";
+
+  const grantSelection = (m: MemorialRow) => grantPlanById[m.id] ?? "";
+  const awardSelection = (m: MemorialRow) => (awardItemById[m.id] ?? "").trim();
+  const canGrantPlan = (m: MemorialRow) =>
+    grantSelection(m) === "premium" || grantSelection(m) === "lifetime";
+  const canAwardTribute = (m: MemorialRow) => awardSelection(m).length > 0;
 
   return (
     <div className="space-y-4">
@@ -393,6 +434,15 @@ export default function MemorialsAdminClient({
                   Admin Actions (Bypass Payment)
                 </p>
 
+                {actionSuccessByMemorialId[m.id] && (
+                  <p
+                    className="mt-2 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-900"
+                    role="status"
+                  >
+                    {actionSuccessByMemorialId[m.id]}
+                  </p>
+                )}
+
                 <div className="mt-2 grid gap-3 lg:grid-cols-2">
                   <div className="rounded-md border border-red-100 bg-white p-3">
                     <p className="text-xs font-semibold text-slate-800">Grant Hosting Plan</p>
@@ -411,9 +461,10 @@ export default function MemorialsAdminClient({
                                   : "premium"
                           }));
                         }}
-                        className="rounded-md border border-slate-200 px-2 py-1.5 text-xs"
+                        disabled={grantingPlanId === m.id}
+                        className="rounded-md border border-slate-200 px-2 py-1.5 text-xs disabled:opacity-60"
                       >
-                        <option value="">Select Plan</option>
+                        <option value="">Select a plan…</option>
                         <option value="premium">Premium (30 days)</option>
                         <option value="lifetime">Lifetime (2099)</option>
                       </select>
@@ -422,8 +473,7 @@ export default function MemorialsAdminClient({
                         onClick={() => void onGrantPlan(m)}
                         disabled={
                           grantingPlanId === m.id ||
-                          (grantPlanById[m.id] !== "premium" &&
-                            grantPlanById[m.id] !== "lifetime")
+                          !canGrantPlan(m)
                         }
                         className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                       >
@@ -443,9 +493,10 @@ export default function MemorialsAdminClient({
                             [m.id]: e.target.value
                           }))
                         }
-                        className="min-w-[180px] rounded-md border border-slate-200 px-2 py-1.5 text-xs"
+                        disabled={awardingId === m.id}
+                        className="min-w-[180px] rounded-md border border-slate-200 px-2 py-1.5 text-xs disabled:opacity-60"
                       >
-                        <option value="">Select store item</option>
+                        <option value="">Select a store item…</option>
                         {storeItems.map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.name ?? "Untitled item"}
@@ -458,7 +509,7 @@ export default function MemorialsAdminClient({
                         onClick={() => void onAwardTribute(m)}
                         disabled={
                           awardingId === m.id ||
-                          !(awardItemById[m.id] ?? "").trim()
+                          !canAwardTribute(m)
                         }
                         className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
                       >

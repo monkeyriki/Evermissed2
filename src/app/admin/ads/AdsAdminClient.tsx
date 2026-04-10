@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   createAdSlotAction,
@@ -258,9 +259,9 @@ export default function AdsAdminClient({
           className="mt-1 text-sm text-slate-600"
           title="Predefined slots are integrated into the site layout."
         >
-          Select a predefined location where the ad will appear. These positions are already
-          integrated into the website layout. For advanced use, choose &quot;Other / Custom&quot; to
-          enter a developer-defined key (must be added to the app before it will render).
+          Pick a built-in position below whenever possible — those slots are already wired into the
+          layout. Use &quot;Other / Custom&quot; only when a developer has added a matching slot key
+          in the codebase.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -272,7 +273,7 @@ export default function AdsAdminClient({
               onChange={(e) => setPositionSelect(e.target.value)}
               className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
             >
-              <option value="">— Choose a position —</option>
+              <option value="">— Choose a predefined position —</option>
               {AD_SLOT_PREDEFINED.map((p) => (
                 <option
                   key={p.key}
@@ -283,7 +284,9 @@ export default function AdsAdminClient({
                   {usedKeys.has(p.key) ? " (already added)" : ""}
                 </option>
               ))}
-              <option value={AD_SLOT_CUSTOM_SENTINEL}>Other / Custom (advanced)</option>
+              <option value={AD_SLOT_CUSTOM_SENTINEL}>
+                Other / custom key (developers only — requires frontend code)
+              </option>
             </select>
             <p className="mt-1.5 text-xs text-slate-500">
               Predefined keys: memorial sidebar (memorial page), above/below memorial content,
@@ -299,7 +302,7 @@ export default function AdsAdminClient({
                 value={customKeyInput}
                 onChange={(e) => setCustomKeyInput(e.target.value)}
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm"
-                placeholder="e.g. blog_sidebar"
+                placeholder="e.g. memorial_sidebar (must match the key used in frontend code)"
                 autoComplete="off"
               />
             </div>
@@ -322,6 +325,19 @@ export default function AdsAdminClient({
         >
           {creating ? "Creating…" : "Create slot"}
         </button>
+        <p className="mt-3 flex gap-2 text-xs leading-relaxed text-slate-600">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+            aria-hidden
+          />
+          <span>
+            <strong className="font-medium text-slate-700">Note:</strong> Creating a slot with a
+            custom key only stores the slot in the database. The ad will not appear until the same{" "}
+            <code className="rounded bg-slate-100 px-1 font-mono text-[11px]">slot_key</code> is
+            rendered in the app (developer change). Prefer the predefined positions above when
+            possible.
+          </span>
+        </p>
       </section>
     </div>
   );
