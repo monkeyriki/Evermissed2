@@ -33,6 +33,7 @@ import {
   memorialCategorySingular,
   type MemorialDbType
 } from "@/lib/memorialTypeLabels";
+import { isLifetimeBonusTributeOrderId } from "@/lib/lifetimeBonusTribute";
 
 type MemorialType = MemorialDbType;
 
@@ -269,6 +270,9 @@ export function SingleMemorialClient({
       .map((t) => {
         const item = t.store_item_id ? storeItemById.get(t.store_item_id) : undefined;
         if (!item?.is_premium) return null;
+        if (isLifetimeBonusTributeOrderId(t.order_id)) {
+          return { tribute: t, item, until: Number.POSITIVE_INFINITY };
+        }
         if (!t.highlight_until) return null;
         const until = new Date(t.highlight_until).getTime();
         if (!Number.isFinite(until) || until <= now) return null;
@@ -644,11 +648,22 @@ export function SingleMemorialClient({
                   Premium tribute — lit for the memorial
                 </p>
                 <p className="mt-1 text-xs text-purple-800">
-                  Spotlight until{" "}
-                  {formatTributeDate(
-                    activePremiumHighlight.tribute.highlight_until ?? ""
-                  )}{" "}
-                  · from {tributeDisplayName(activePremiumHighlight.tribute)}
+                  {isLifetimeBonusTributeOrderId(
+                    activePremiumHighlight.tribute.order_id
+                  ) ? (
+                    <>
+                      Permanent spotlight · from{" "}
+                      {tributeDisplayName(activePremiumHighlight.tribute)}
+                    </>
+                  ) : (
+                    <>
+                      Spotlight until{" "}
+                      {formatTributeDate(
+                        activePremiumHighlight.tribute.highlight_until ?? ""
+                      )}{" "}
+                      · from {tributeDisplayName(activePremiumHighlight.tribute)}
+                    </>
+                  )}
                 </p>
                 {activePremiumHighlight.tribute.message?.trim() && (
                   <p className="mt-2 rounded-lg border border-purple-100/80 bg-white/70 px-3 py-2 text-sm text-slate-800">
@@ -870,12 +885,16 @@ export function SingleMemorialClient({
                     {paidTributes.map((t) => {
                       const item =
                         t.store_item_id ? storeItemById.get(t.store_item_id) : undefined;
-                      const highlightLabel = t.highlight_until
-                        ? `Spotlight until ${formatTributeDate(t.highlight_until)}`
-                        : "";
+                      const lifetimeBonus = isLifetimeBonusTributeOrderId(t.order_id);
+                      const highlightLabel = lifetimeBonus
+                        ? "Permanent spotlight (Lifetime plan)"
+                        : t.highlight_until
+                          ? `Spotlight until ${formatTributeDate(t.highlight_until)}`
+                          : "";
                       const spotlightActive =
-                        !!t.highlight_until &&
-                        new Date(t.highlight_until).getTime() > Date.now();
+                        lifetimeBonus ||
+                        (!!t.highlight_until &&
+                          new Date(t.highlight_until).getTime() > Date.now());
                       const iconAnimClass =
                         item?.is_premium && spotlightActive
                           ? "memorial-premium-flicker"

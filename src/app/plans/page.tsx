@@ -134,6 +134,7 @@ const planCards = [
     price: "One-time",
     bullets: [
       "Same benefits as Premium, permanently",
+      "Permanent Premium Candle spotlight on the memorial (does not expire)",
       "Up to 24 gallery photos (plus cover)",
       "No platform ads on the public memorial",
       "Ideal when you want zero renewals"

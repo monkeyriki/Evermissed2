@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
+import { LIFETIME_BONUS_ORDER_PREFIX } from "@/lib/lifetimeBonusTribute";
 
 /** Stripe SDK typings vary by version; read period end from expanded object. */
 function subscriptionPeriodEndUnix(sub: unknown): number | undefined {
@@ -79,7 +80,8 @@ export function hostingTargetForSku(
 }
 
 /**
- * Lifetime benefit: award one premium candle with spotlight, idempotent per checkout session.
+ * Lifetime benefit: one premium candle with permanent spotlight (`highlight_until` null).
+ * Idempotent per checkout session.
  */
 async function awardLifetimePremiumCandle(
   supabase: { from: (t: string) => any },
@@ -87,7 +89,7 @@ async function awardLifetimePremiumCandle(
   ownerId: string,
   sessionId: string
 ): Promise<void> {
-  const bonusOrderId = `lifetime_bonus:${sessionId}`;
+  const bonusOrderId = `${LIFETIME_BONUS_ORDER_PREFIX}${sessionId}`;
 
   const { data: existingBonus } = await supabase
     .from("virtual_tributes")
@@ -121,22 +123,15 @@ async function awardLifetimePremiumCandle(
 
   if (!premiumItem?.id) return;
 
-  let highlightDays = Number(premiumItem.highlight_duration_days ?? 30);
-  if (!Number.isFinite(highlightDays)) highlightDays = 30;
-  highlightDays = Math.min(365, Math.max(1, Math.floor(highlightDays)));
-  const highlightUntil = new Date(
-    Date.now() + highlightDays * 24 * 60 * 60 * 1000
-  ).toISOString();
-
   const { error: tributeErr } = await supabase.from("virtual_tributes").insert({
     memorial_id: memorialId,
     purchaser_id: ownerId,
-    message: "Lifetime plan benefit: Premium Candle with spotlight.",
+    message: "Lifetime plan benefit: Premium Candle with permanent spotlight.",
     order_id: bonusOrderId,
     store_item_id: premiumItem.id,
     guest_name: null,
     is_approved: true,
-    highlight_until: highlightUntil
+    highlight_until: null
   });
   if (tributeErr) {
     console.error("lifetime bonus tribute insert failed:", tributeErr);
