@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import ModerationClient from "./ModerationClient";
+
+export const metadata: Metadata = {
+  title: "Manage Tributes | Admin"
+};
 
 export default async function AdminModerationPage() {
   const supabase = await getSupabaseServerClient();
@@ -17,7 +22,7 @@ export default async function AdminModerationPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-3xl font-semibold tracking-tight text-slate-900">
-        Manage Tribute
+        Manage Tributes
       </h1>
       <p className="text-sm text-slate-600">
         Review and remove recent tributes. Approve pending guest tributes.
