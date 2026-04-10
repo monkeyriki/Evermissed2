@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
-import AdminNav from "./AdminNav";
+import AdminSidebar from "@/components/admin/AdminSidebar";
 
 export default async function AdminLayout({
   children
@@ -38,7 +38,7 @@ export default async function AdminLayout({
               </p>
               <p className="mt-1 text-lg font-semibold">Control panel</p>
             </div>
-            <AdminNav />
+            <AdminSidebar />
           </aside>
           <main className="min-w-0">{children}</main>
         </div>

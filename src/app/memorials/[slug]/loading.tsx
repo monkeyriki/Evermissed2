@@ -8,11 +8,15 @@ export default function MemorialDetailLoading() {
       />
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
         <div className="relative mx-auto w-full max-w-2xl flex-1 space-y-8 rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
-          {/* Hero skeleton (matches SingleMemorialClient header + cover + about) */}
+          {/* Hero: profile circle + title bars (native skeleton, no extra libs) */}
           <header className="space-y-3 border-b border-slate-100 pb-6">
             <div className="h-3 w-28 animate-pulse rounded bg-slate-200" />
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex flex-wrap items-start gap-4 gap-y-3">
+              <div
+                className="h-24 w-24 shrink-0 animate-pulse rounded-full bg-slate-200 ring-2 ring-slate-100"
+                aria-hidden
+              />
+              <div className="min-w-0 flex-1 space-y-3 pt-1">
                 <div className="h-9 max-w-md animate-pulse rounded-lg bg-slate-200 sm:h-10" />
                 <div className="flex flex-wrap gap-2">
                   <div className="h-6 w-20 animate-pulse rounded-full bg-slate-200" />
