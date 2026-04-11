@@ -828,7 +828,8 @@ export function SingleMemorialClient({
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm">
               No guestbook entries yet. Leave a free message or purchase a virtual tribute above.
             </div>
-          ) : approvedTributes.length === 0 ? (
+          ) : approvedTributes.length === 0 &&
+            !(canModerate && pendingFreeTributes.length > 0) ? (
             <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm">
               No published guestbook entries yet.
               {!canModerate &&
@@ -1054,7 +1055,7 @@ export function SingleMemorialClient({
           </div>
         </section>
 
-        {memorialAds.show && memorialAds.bottomHtml && (
+        {memorialAds.show && memorialAds.bottomHtml?.trim() && (
           <div className="w-full min-w-[min(100%,320px)] rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
             <AdSenseSlot html={memorialAds.bottomHtml} className="text-center" />
           </div>
@@ -1218,7 +1219,7 @@ export function SingleMemorialClient({
         )}
       </div>
 
-        {memorialAds.show && memorialAds.sidebarHtml && (
+        {memorialAds.show && memorialAds.sidebarHtml?.trim() && (
           <aside className="w-full min-w-[280px] shrink-0 lg:sticky lg:top-4 lg:w-72">
             <div className="w-full min-w-[min(100%,300px)] rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
               <AdSenseSlot
