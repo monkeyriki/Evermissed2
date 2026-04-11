@@ -6,8 +6,8 @@ export default function MemorialDetailLoading() {
         className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-amber-100/35 via-sky-50/15 to-transparent"
         aria-hidden
       />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-        <div className="relative mx-auto w-full max-w-2xl flex-1 space-y-8 rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        <div className="relative mx-auto w-full max-w-4xl flex-1 space-y-8 rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
           {/* Hero: profile circle + title bars (native skeleton, no extra libs) */}
           <header className="space-y-3 border-b border-slate-100 pb-6">
             <div className="h-3 w-28 animate-pulse rounded bg-slate-200" />

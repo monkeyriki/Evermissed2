@@ -118,7 +118,7 @@ function PasswordGate({ slug, onUnlocked }: PasswordGateProps) {
         className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-amber-100/35 via-sky-50/15 to-transparent"
         aria-hidden
       />
-      <div className="relative mx-auto max-w-2xl rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
+      <div className="relative mx-auto max-w-4xl rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-xl shadow-slate-400/10 backdrop-blur">
         <div className="mb-6 text-center">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">Private memorial</p>
           <div className="mx-auto mb-3 mt-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-lg text-amber-800 ring-1 ring-amber-200/80">
