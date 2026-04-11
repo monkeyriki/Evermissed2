@@ -119,9 +119,13 @@ function formatYearRange(
   return "—";
 }
 
-/** True if memorial story/bio has visible text (ignores empty HTML like `<p><br></p>`). */
-function memorialStoryHasContent(description: string | null | undefined): boolean {
+/**
+ * True only when memorial story/bio should render: non-empty raw string and visible text
+ * after stripping tags (so empty TipTap HTML like `<p><br></p>` does not show a blank box).
+ */
+function hasMemorialBioContent(description: string | null | undefined): boolean {
   if (description == null || typeof description !== "string") return false;
+  if (description.trim() === "") return false;
   const plain = description
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
@@ -603,8 +607,8 @@ export function SingleMemorialClient({
           </section>
         )}
 
-        {/* Story / About — only when description has visible text */}
-        {memorialStoryHasContent(story) && (
+        {/* Story / About — omit section entirely when description is empty or whitespace-only */}
+        {hasMemorialBioContent(story) && (
           <section>
             <h2 className="mb-3 font-serif text-xl font-semibold text-slate-900">About</h2>
             <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
