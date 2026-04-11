@@ -15,8 +15,6 @@ export type DirectoryFiltersProps = {
   currentTags?: string;
 };
 
-const DEBOUNCE_MS = 1400;
-
 export default function DirectoryFilters({
   currentSearch = "",
   currentCity = "",
@@ -62,56 +60,30 @@ export default function DirectoryFilters({
     currentTags
   ]);
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("search", search.trim());
-      if (city.trim()) params.set("city", city.trim());
-      if (state.trim()) params.set("state", state.trim());
-      if (sort && sort !== "recent") params.set("sort", sort);
-      if (birthYearMin.trim())
-        params.set("birth_year_min", birthYearMin.trim());
-      if (birthYearMax.trim())
-        params.set("birth_year_max", birthYearMax.trim());
-      if (deathYearMin.trim())
-        params.set("death_year_min", deathYearMin.trim());
-      if (deathYearMax.trim())
-        params.set("death_year_max", deathYearMax.trim());
-      if (tags.trim()) params.set("tags", tags.trim());
-      const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname);
-    }, DEBOUNCE_MS);
-    return () => clearTimeout(t);
-  }, [
-    search,
-    city,
-    state,
-    sort,
-    birthYearMin,
-    birthYearMax,
-    deathYearMin,
-    deathYearMax,
-    tags,
-    pathname,
-    router
-  ]);
-
-  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
-    setSort(value);
+  function buildParamsFromState(): URLSearchParams {
     const params = new URLSearchParams();
     if (search.trim()) params.set("search", search.trim());
     if (city.trim()) params.set("city", city.trim());
     if (state.trim()) params.set("state", state.trim());
-    if (value && value !== "recent") params.set("sort", value);
+    if (sort && sort !== "recent") params.set("sort", sort);
     if (birthYearMin.trim()) params.set("birth_year_min", birthYearMin.trim());
     if (birthYearMax.trim()) params.set("birth_year_max", birthYearMax.trim());
     if (deathYearMin.trim()) params.set("death_year_min", deathYearMin.trim());
     if (deathYearMax.trim()) params.set("death_year_max", deathYearMax.trim());
     if (tags.trim()) params.set("tags", tags.trim());
+    return params;
+  }
+
+  function applyFilters() {
+    const params = buildParamsFromState();
     const qs = params.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname);
-  };
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    applyFilters();
+  }
 
   const hasActiveFilters =
     (search && search.trim()) ||
@@ -124,7 +96,7 @@ export default function DirectoryFilters({
     deathYearMax.trim() ||
     tags.trim();
 
-  const handleReset = () => {
+  const handleClear = () => {
     setSearch("");
     setCity("");
     setState("");
@@ -137,13 +109,24 @@ export default function DirectoryFilters({
     router.replace(pathname);
   };
 
+  /** `<select>` does not always submit the form on Enter; keep parity with text fields. */
+  function handleSelectKeyDown(e: React.KeyboardEvent<HTMLSelectElement>) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyFilters();
+    }
+  }
+
   return (
-    <div className="mb-6 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-md shadow-slate-400/10 backdrop-blur">
+    <form
+      onSubmit={handleSubmit}
+      className="mb-6 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-md shadow-slate-400/10 backdrop-blur"
+    >
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
         Search & filters
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-stretch">
           <label htmlFor="dir-search" className="sr-only">
             Search by name
           </label>
@@ -153,8 +136,14 @@ export default function DirectoryFilters({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name..."
-            className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-300/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-300/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
           />
+          <button
+            type="submit"
+            className="shrink-0 rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-1 sm:px-5"
+          >
+            Search
+          </button>
         </div>
         <div>
           <label htmlFor="dir-city" className="sr-only">
@@ -287,7 +276,8 @@ export default function DirectoryFilters({
         <select
           id="dir-sort"
           value={sort}
-          onChange={handleSortChange}
+          onChange={(e) => setSort(e.target.value)}
+          onKeyDown={handleSelectKeyDown}
           className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-amber-300/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50"
         >
           <option value="recent">Recently added</option>
@@ -297,13 +287,13 @@ export default function DirectoryFilters({
         {hasActiveFilters && (
           <button
             type="button"
-            onClick={handleReset}
-            className="text-sm font-medium text-amber-800 underline-offset-4 hover:underline"
+            onClick={handleClear}
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-sm hover:bg-slate-50"
           >
-            Clear filters
+            Clear
           </button>
         )}
       </div>
-    </div>
+    </form>
   );
 }
