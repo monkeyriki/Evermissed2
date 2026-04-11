@@ -563,12 +563,6 @@ export function SingleMemorialClient({
           </div>
         </header>
 
-        {memorialAds.show && memorialAds.topHtml && (
-          <div className="w-full min-w-[min(100%,320px)] rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
-            <AdSenseSlot html={memorialAds.topHtml} className="text-center" />
-          </div>
-        )}
-
         {/* Hero cover — full column width, cinematic aspect */}
         <section className="w-full" aria-label="Memorial photo">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm">
