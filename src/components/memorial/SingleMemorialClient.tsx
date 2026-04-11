@@ -119,6 +119,19 @@ function formatYearRange(
   return "—";
 }
 
+/** True if memorial story/bio has visible text (ignores empty HTML like `<p><br></p>`). */
+function memorialStoryHasContent(description: string | null | undefined): boolean {
+  if (description == null || typeof description !== "string") return false;
+  const plain = description
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return plain.length > 0;
+}
+
 /** Slightly smaller title for long store item names so the card stays balanced. */
 function storeItemTitleClass(name: string): string {
   const n = name.trim().length;
@@ -556,14 +569,14 @@ export function SingleMemorialClient({
           </div>
         )}
 
-        {/* Cover photo — full image visible (letterboxed if needed) */}
-        <section className="space-y-3">
-          <div className="relative h-56 overflow-hidden rounded-xl border border-slate-100 bg-slate-100 p-1 sm:h-72 sm:p-2">
+        {/* Hero cover — full column width, cinematic aspect */}
+        <section className="w-full" aria-label="Memorial photo">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm">
             <SafeCoverImage
               src={coverSrc}
               alt={memorial.full_name?.trim() || "Memorial cover"}
               loading="eager"
-              className="h-full w-full rounded-lg object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
             />
           </div>
         </section>
@@ -596,19 +609,15 @@ export function SingleMemorialClient({
           </section>
         )}
 
-        {/* Story / About */}
-        <section>
-          <h2 className="mb-3 font-serif text-xl font-semibold text-slate-900">About</h2>
-          {story && story.trim().length > 0 ? (
+        {/* Story / About — only when description has visible text */}
+        {memorialStoryHasContent(story) && (
+          <section>
+            <h2 className="mb-3 font-serif text-xl font-semibold text-slate-900">About</h2>
             <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-              <MemorialStoryContent html={story} />
+              <MemorialStoryContent html={story ?? ""} />
             </div>
-          ) : (
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm italic text-slate-400">
-              No story added yet.
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {tribute === "success" && (
           <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
