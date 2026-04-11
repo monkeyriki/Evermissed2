@@ -1,35 +1,112 @@
 import Link from "next/link";
+import { getSupabaseAdminClient } from "@/lib/supabaseAdmin";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import type { ManualAwardedTributeRow } from "./actions";
 import MemorialsAdminClient from "./MemorialsAdminClient";
 
 const PAGE_SIZE = 25;
 
+type AdminMemorialsSearchParams = {
+  q?: string | string[];
+  page?: string | string[];
+};
+
+function firstString(
+  v: string | string[] | undefined
+): string {
+  if (v == null) return "";
+  return Array.isArray(v) ? (v[0] ?? "") : v;
+}
+
+async function resolveSearchParams(
+  input: Promise<AdminMemorialsSearchParams> | AdminMemorialsSearchParams | undefined
+): Promise<AdminMemorialsSearchParams> {
+  if (input == null) return {};
+  return await Promise.resolve(input);
+}
+
+/** Escape % and _ for PostgREST ilike patterns. */
+function escapeIlike(q: string): string {
+  return q.replace(/[%_]/g, "\\$&");
+}
+
+/**
+ * Profiles do not store email; match owner emails via Auth Admin (paginated).
+ */
+async function getOwnerIdsMatchingEmailSubstring(
+  needle: string
+): Promise<string[]> {
+  const n = needle.trim().toLowerCase();
+  if (!n) return [];
+
+  const admin = getSupabaseAdminClient();
+  const ids: string[] = [];
+  let page = 1;
+  const perPage = 1000;
+  const maxPages = 25;
+
+  for (;;) {
+    const { data, error } = await admin.auth.admin.listUsers({
+      page,
+      perPage
+    });
+    if (error) {
+      console.error("[AdminMemorialsPage] listUsers:", error);
+      break;
+    }
+    const users = data?.users ?? [];
+    for (const u of users) {
+      const em = u.email?.toLowerCase() ?? "";
+      if (em.includes(n)) ids.push(u.id);
+    }
+    if (users.length < perPage) break;
+    page += 1;
+    if (page > maxPages) break;
+  }
+
+  return ids;
+}
+
 export default async function AdminMemorialsPage({
   searchParams
 }: {
-  searchParams?: { q?: string; page?: string };
+  searchParams?:
+    | Promise<AdminMemorialsSearchParams>
+    | AdminMemorialsSearchParams;
 }) {
-  const supabase = await getSupabaseServerClient();
-  const q = (searchParams?.q ?? "").trim();
-  const page = Math.max(1, Number.parseInt(searchParams?.page ?? "1", 10) || 1);
+  const sp = await resolveSearchParams(searchParams);
+  const q = firstString(sp.q).trim();
+  const page = Math.max(
+    1,
+    Number.parseInt(firstString(sp.page) || "1", 10) || 1
+  );
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
+
+  const supabase = await getSupabaseServerClient();
 
   let query = supabase
     .from("memorials")
     .select(
       "id, slug, full_name, owner_id, visibility, is_draft, created_at, hosting_plan, plan_expires_at",
       {
-      count: "exact"
+        count: "exact"
       }
     )
     .order("created_at", { ascending: false })
     .range(from, to);
 
   if (q) {
-    const esc = q.replace(/[%_]/g, "\\$&");
-    query = query.or(`full_name.ilike.%${esc}%,slug.ilike.%${esc}%`);
+    const esc = escapeIlike(q);
+    const emailOwnerIds = await getOwnerIdsMatchingEmailSubstring(q);
+    const orParts = [
+      `full_name.ilike.%${esc}%`,
+      `slug.ilike.%${esc}%`
+    ];
+    for (const id of emailOwnerIds) {
+      orParts.push(`owner_id.eq.${id}`);
+    }
+    query = query.or(orParts.join(","));
   }
 
   const { data: rows, count, error } = await query;

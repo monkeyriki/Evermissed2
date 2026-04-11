@@ -286,13 +286,14 @@ export default function MemorialsAdminClient({
       >
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-600">
-            Search name or slug
+            Search name, slug, or owner email
           </label>
           <input
+            key={initialQuery.length ? initialQuery : "__q_empty__"}
             name="q"
             type="search"
             defaultValue={initialQuery}
-            placeholder="e.g. Smith or slug"
+            placeholder="e.g. Smith, slug, or email"
             className="w-full min-w-[200px] rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 sm:w-72"
           />
         </div>
