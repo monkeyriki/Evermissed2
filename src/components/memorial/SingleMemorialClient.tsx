@@ -795,7 +795,9 @@ export function SingleMemorialClient({
                     <p className="mb-1 text-xs font-medium text-slate-600">
                       {tributeDisplayName(t)}
                     </p>
-                    <p>{t.message ?? ""}</p>
+                    {t.message?.trim() ? (
+                      <p>{t.message}</p>
+                    ) : null}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                       <span>{formatTributeDate(t.created_at)}</span>
                       <div className="flex items-center gap-3">
@@ -849,7 +851,9 @@ export function SingleMemorialClient({
                         <p className="mb-1 text-xs font-medium text-slate-600">
                           {tributeDisplayName(t)}
                         </p>
-                        <p>{t.message ?? ""}</p>
+                        {t.message?.trim() ? (
+                          <p>{t.message}</p>
+                        ) : null}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                           <span>{formatTributeDate(t.created_at)}</span>
                           <div className="flex items-center gap-3">

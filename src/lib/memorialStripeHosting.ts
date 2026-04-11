@@ -126,7 +126,7 @@ async function awardLifetimePremiumCandle(
   const { error: tributeErr } = await supabase.from("virtual_tributes").insert({
     memorial_id: memorialId,
     purchaser_id: ownerId,
-    message: "Lifetime plan benefit: Premium Candle with permanent spotlight.",
+    message: "",
     order_id: bonusOrderId,
     store_item_id: premiumItem.id,
     guest_name: null,

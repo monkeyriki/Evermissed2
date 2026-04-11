@@ -143,7 +143,8 @@ export async function manualAwardTributeAction(
   const tributeInsertRow = {
     memorial_id: memorialId,
     purchaser_id: guard.user.id,
-    message: "Awarded by admin (payment bypass).",
+    /** No internal/admin copy shown to visitors — item name + spotlight carry the meaning. */
+    message: "",
     store_item_id: storeItemId,
     order_id: adminGrantOrderId,
     is_approved: true,
