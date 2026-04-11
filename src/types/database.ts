@@ -485,6 +485,7 @@ export type Database = {
           created_at: string
           currency: string
           description: string | null
+          highlight_duration_days: number
           id: string
           image_url: string | null
           is_active: boolean
@@ -497,6 +498,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          highlight_duration_days?: number
           id?: string
           image_url?: string | null
           is_active?: boolean
@@ -509,6 +511,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          highlight_duration_days?: number
           id?: string
           image_url?: string | null
           is_active?: boolean

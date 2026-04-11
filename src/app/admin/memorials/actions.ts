@@ -1,5 +1,6 @@
 "use server";
 
+import { computeStackedPremiumHighlightUntilIso } from "@/lib/premiumCandleHighlightUntil";
 import { requireAdmin } from "@/lib/requireAdmin";
 
 export type MemorialAdminActionResult =
@@ -126,7 +127,7 @@ export async function manualAwardTributeAction(
 
   const { data: storeItem, error: storeItemError } = await guard.supabase
     .from("store_items")
-    .select("id, name, is_premium")
+    .select("id, name, is_premium, highlight_duration_days")
     .eq("id", storeItemId)
     .eq("is_active", true)
     .maybeSingle();
@@ -135,8 +136,20 @@ export async function manualAwardTributeAction(
     return { ok: false, error: "Store item not found or inactive." };
   }
 
+  let highlightDays = 30;
+  if (storeItem.highlight_duration_days != null) {
+    const n = Number(storeItem.highlight_duration_days);
+    if (Number.isFinite(n)) {
+      highlightDays = Math.min(365, Math.max(1, Math.floor(n)));
+    }
+  }
+
   const highlightUntil = storeItem.is_premium
-    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    ? await computeStackedPremiumHighlightUntilIso(
+        guard.supabase,
+        memorialId,
+        highlightDays
+      )
     : null;
 
   const adminGrantOrderId = `admin_grant:${guard.user.id}:${Date.now()}`;

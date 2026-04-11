@@ -13,6 +13,7 @@ import {
   tributeReceiptEmail
 } from "@/lib/emailTemplates";
 import { SITE_URL_PUBLIC } from "@/lib/site";
+import { computeStackedPremiumHighlightUntilIso } from "@/lib/premiumCandleHighlightUntil";
 
 export const runtime = "nodejs";
 
@@ -176,7 +177,11 @@ export async function POST(req: NextRequest) {
     }
 
     const highlightUntil = storeItem.is_premium
-      ? new Date(Date.now() + highlightDays * 24 * 60 * 60 * 1000).toISOString()
+      ? await computeStackedPremiumHighlightUntilIso(
+          supabase,
+          memorialId,
+          highlightDays
+        )
       : null;
 
     const rawNote = session.metadata?.optional_message as string | undefined;
