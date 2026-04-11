@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Check, Sparkles, Heart, Infinity } from "lucide-react";
+import { Check, Sparkles, Heart, Infinity, X } from "lucide-react";
 import { Button } from "@/components/Button";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 
 type CompareCell =
   | { kind: "check" }
+  | { kind: "cross" }
   | { kind: "text"; value: string }
   | { kind: "muted"; value: string };
 
@@ -39,6 +40,14 @@ const compareRows: Array<{
     lifetime: { kind: "check" }
   },
   {
+    title: "Premium candle spotlight",
+    description:
+      "Animated spotlight at the top of the memorial for premium virtual tribute items (e.g. candles). Time-limited or permanent highlight depends on the item and plan.",
+    basic: { kind: "cross" },
+    premium: { kind: "check" },
+    lifetime: { kind: "check" }
+  },
+  {
     title: "Price & billing",
     description: "How hosting is billed for this memorial.",
     basic: { kind: "text", value: "Free" },
@@ -69,6 +78,20 @@ function CompareCellIcon({
       </div>
     );
   }
+  if (cell.kind === "cross") {
+    const crossClass =
+      tone === "basic"
+        ? "text-slate-300"
+        : tone === "premium"
+          ? "text-teal-300"
+          : "text-amber-300";
+    return (
+      <div className="flex min-h-[2.5rem] items-center justify-center sm:min-h-0">
+        <span className="sr-only">Not included</span>
+        <X className={`h-5 w-5 ${crossClass}`} strokeWidth={2} aria-hidden />
+      </div>
+    );
+  }
   const textClass =
     tone === "basic"
       ? "text-slate-500"
@@ -91,7 +114,8 @@ function CompareCellIcon({
 
 export const metadata = {
   title: "Plans & features — Evermissed",
-  description: "Compare Basic, Premium, and Lifetime memorial hosting: gallery size, ads, and billing."
+  description:
+    "Compare Basic, Premium, and Lifetime memorial hosting: gallery size, ads, premium candle spotlight, and billing."
 };
 
 const planCards = [
@@ -255,7 +279,7 @@ export default function PlansPage() {
             Compare in detail
           </h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm text-slate-600">
-            Quick reference for pricing, gallery limits, ads, and billing.
+            Quick reference for pricing, gallery limits, ads, candle spotlight, and billing.
           </p>
         </div>
 
