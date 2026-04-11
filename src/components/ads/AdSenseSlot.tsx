@@ -102,7 +102,7 @@ export function AdSenseSlot({ html, className = "" }: AdSenseSlotProps) {
   return (
     <div
       ref={ref}
-      className={`flex min-h-[100px] w-full min-w-[min(100%,320px)] max-w-full justify-center overflow-x-auto ${className}`.trim()}
+      className={`flex w-full min-w-[min(100%,320px)] max-w-full justify-center overflow-x-auto ${className}`.trim()}
       data-ad-slot="1"
       aria-label="Advertisement"
     />

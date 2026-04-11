@@ -1056,9 +1056,7 @@ export function SingleMemorialClient({
         </section>
 
         {memorialAds.show && memorialAds.bottomHtml?.trim() && (
-          <div className="w-full min-w-[min(100%,320px)] rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
-            <AdSenseSlot html={memorialAds.bottomHtml} className="text-center" />
-          </div>
+          <AdSenseSlot html={memorialAds.bottomHtml} className="text-center" />
         )}
 
         {/* Actions bar */}
@@ -1221,12 +1219,10 @@ export function SingleMemorialClient({
 
         {memorialAds.show && memorialAds.sidebarHtml?.trim() && (
           <aside className="w-full min-w-[280px] shrink-0 lg:sticky lg:top-4 lg:w-72">
-            <div className="w-full min-w-[min(100%,300px)] rounded-xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
-              <AdSenseSlot
-                html={memorialAds.sidebarHtml}
-                className="text-center"
-              />
-            </div>
+            <AdSenseSlot
+              html={memorialAds.sidebarHtml}
+              className="text-center"
+            />
           </aside>
         )}
       </div>
