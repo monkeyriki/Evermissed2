@@ -811,11 +811,10 @@ export default function MemorialForm({
                   />
                   <div className="min-w-0 flex-1 space-y-2">
                     <span className="text-sm font-medium text-slate-800">
-                      Ads are managed globally by Super Admin
+                      Upgrade this memorial to remove ads
                     </span>
                     <p className="text-xs leading-relaxed text-slate-600">
-                      On Basic plans, ad visibility follows the global Admin setting. Premium and
-                      Lifetime memorials automatically disable platform ads.
+                      Premium and Lifetime memorials automatically disable platform ads.
                     </p>
                     {isEdit && slug.trim() ? (
                       <Link
