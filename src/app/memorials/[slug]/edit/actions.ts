@@ -15,6 +15,7 @@ type UpdateMemorialInput = {
   dateOfBirth?: string;
   dateOfDeath?: string;
   city?: string;
+  state?: string;
   visibility: "public" | "unlisted" | "password_protected";
   password?: string;
   status: "draft" | "publish";
@@ -87,6 +88,7 @@ export async function updateMemorialAction(
   updates.date_of_birth = input.dateOfBirth ?? null;
   updates.date_of_death = input.dateOfDeath ?? null;
   updates.city = input.city ?? null;
+  updates.state = input.state ?? null;
   updates.tags = normalizeTagArray(input.tags);
 
   const nextVisibility = input.visibility;

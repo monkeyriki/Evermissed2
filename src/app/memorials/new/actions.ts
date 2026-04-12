@@ -14,6 +14,7 @@ export type CreateMemorialInput = {
   dateOfBirth?: string;
   dateOfDeath?: string;
   city?: string;
+  state?: string;
   visibility: "public" | "unlisted" | "password_protected";
   password?: string;
   status: "draft" | "publish";
@@ -168,6 +169,7 @@ export async function createMemorialAction(
       date_of_birth: input.dateOfBirth || null,
       date_of_death: input.dateOfDeath || null,
       city: input.city?.trim() || null,
+      state: input.state?.trim() || null,
       visibility: input.visibility,
       password_hash,
       is_draft,

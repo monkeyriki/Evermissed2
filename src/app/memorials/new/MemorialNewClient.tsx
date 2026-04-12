@@ -39,6 +39,7 @@ export default function MemorialNewClient({
         dateOfBirth: data.dateOfBirth,
         dateOfDeath: data.dateOfDeath,
         city: data.city,
+        state: data.state,
         visibility: data.visibility,
         password: data.password,
         status: data.status,

@@ -20,6 +20,7 @@ type EditMemorialClientProps = {
     date_of_birth: string | null;
     date_of_death: string | null;
     city: string | null;
+    state: string | null;
     visibility: "public" | "unlisted" | "password_protected";
     is_draft: boolean;
     story: string | null;
@@ -49,6 +50,7 @@ export default function EditMemorialClient({ memorial }: EditMemorialClientProps
       dateOfBirth: data.dateOfBirth,
       dateOfDeath: data.dateOfDeath,
       city: data.city,
+      state: data.state,
       visibility: data.visibility,
       password: data.password,
       status: data.status,

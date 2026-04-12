@@ -35,6 +35,7 @@ export interface MemorialFormData {
   dateOfBirth?: string;
   dateOfDeath?: string;
   city?: string;
+  state?: string;
   visibility: "public" | "unlisted" | "password_protected";
   password?: string;
   status: "draft" | "publish";
@@ -58,6 +59,7 @@ type MemorialInitialData = {
   date_of_birth: string | null;
   date_of_death: string | null;
   city: string | null;
+  state: string | null;
   visibility: "public" | "unlisted" | "password_protected";
   is_draft: boolean;
   story: string | null;
@@ -117,6 +119,7 @@ export default function MemorialForm({
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [dateOfDeath, setDateOfDeath] = useState("");
   const [city, setCity] = useState("");
+  const [state, setState] = useState("");
   const [visibility, setVisibility] = useState<
     "public" | "unlisted" | "password_protected"
   >("public");
@@ -167,6 +170,7 @@ export default function MemorialForm({
       setDateOfBirth(initialData.date_of_birth ?? "");
       setDateOfDeath(initialData.date_of_death ?? "");
       setCity(initialData.city ?? "");
+      setState(initialData.state ?? "");
       setTagsInput(tagsToInputString(initialData.tags));
       setVisibility(initialData.visibility);
       setStatus(initialData.is_draft ? "draft" : "publish");
@@ -264,6 +268,7 @@ export default function MemorialForm({
     if (dateOfBirth) data.dateOfBirth = dateOfBirth;
     if (dateOfDeath) data.dateOfDeath = dateOfDeath;
     if (city.trim()) data.city = city.trim();
+    if (state.trim()) data.state = state.trim();
     if (visibility === "password_protected" && password.trim()) {
       data.password = password;
     }
@@ -430,18 +435,34 @@ export default function MemorialForm({
                 )}
               </div>
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                City
-              </label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400"
-                placeholder="e.g. London"
-                disabled={isLoading}
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  City
+                </label>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                  placeholder="e.g. London"
+                  disabled={isLoading}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">
+                  State / Province
+                </label>
+                <input
+                  type="text"
+                  value={state}
+                  onChange={(e) => setState(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                  placeholder="e.g. CA, Ontario"
+                  disabled={isLoading}
+                  autoComplete="address-level1"
+                />
+              </div>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
