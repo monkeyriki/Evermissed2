@@ -6,7 +6,7 @@ import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 type CompareCell =
   | { kind: "check" }
   | { kind: "cross" }
-  | { kind: "text"; value: string }
+  | { kind: "text"; value: string; style?: "default" | "planPrice" }
   | { kind: "muted"; value: string };
 
 const compareRows: Array<{
@@ -51,8 +51,8 @@ const compareRows: Array<{
     title: "Price & billing",
     description: "How hosting is billed for this memorial.",
     basic: { kind: "text", value: "Free" },
-    premium: { kind: "text", value: "$7 / mo · $49 / yr" },
-    lifetime: { kind: "text", value: "$99 one-time" }
+    premium: { kind: "text", value: "$7 monthly", style: "planPrice" },
+    lifetime: { kind: "text", value: "$99 one-time", style: "planPrice" }
   }
 ];
 
@@ -99,6 +99,15 @@ function CompareCellIcon({
         ? "text-teal-700"
         : "text-amber-800";
   const muted = cell.kind === "muted";
+  if (cell.kind === "text" && cell.style === "planPrice") {
+    return (
+      <div className="flex min-h-[2.5rem] items-center justify-center sm:min-h-0">
+        <p className="text-center text-sm font-semibold tracking-wide text-amber-800">
+          {cell.value}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-[2.5rem] items-center justify-center sm:min-h-0">
       <p
@@ -142,8 +151,8 @@ const planCards = [
     accent: "border-slate-200/90 bg-white/95",
     ring: "ring-1 ring-slate-200/80",
     icon: Sparkles,
-    priceLines: ["$7 / month", "$49 / year"],
-    priceClassName: "text-xl font-bold tabular-nums tracking-tight text-teal-800",
+    priceLines: ["$7 monthly"],
+    priceClassName: "text-sm font-semibold tracking-wide text-amber-800",
     bullets: [
       "Up to 24 gallery photos (plus cover)",
       "No platform ads on the public memorial",
@@ -159,7 +168,7 @@ const planCards = [
     ring: "ring-1 ring-amber-200/70",
     icon: Infinity,
     priceLines: ["$99 one-time"],
-    priceClassName: "text-xl font-bold tabular-nums tracking-tight text-amber-900",
+    priceClassName: "text-sm font-semibold tracking-wide text-amber-800",
     bullets: [
       "Same benefits as Premium, permanently",
       "Permanent Premium Candle spotlight on the memorial (does not expire)",
@@ -335,10 +344,9 @@ export default function PlansPage() {
                   </Link>
                 </div>
                 <div className="flex flex-col items-center gap-3 px-0.5">
-                  <div className="text-center">
-                    <p className="text-base font-bold tabular-nums text-teal-800">$7 / month</p>
-                    <p className="mt-0.5 text-base font-bold tabular-nums text-teal-800">$49 / year</p>
-                  </div>
+                  <p className="text-center text-sm font-semibold tracking-wide text-amber-800">
+                    $7 monthly
+                  </p>
                   <Link
                     href="/plans/continue-checkout?plan=premium"
                     className="block w-full max-w-[200px] rounded-xl bg-teal-700 px-4 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
@@ -347,7 +355,7 @@ export default function PlansPage() {
                   </Link>
                 </div>
                 <div className="flex flex-col items-center gap-3 px-0.5">
-                  <p className="text-center text-base font-bold tabular-nums text-amber-900">
+                  <p className="text-center text-sm font-semibold tracking-wide text-amber-800">
                     $99 one-time
                   </p>
                   <Link
