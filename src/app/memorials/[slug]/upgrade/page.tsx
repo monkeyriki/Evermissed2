@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { parseMemorialPlanCheckoutSku } from "@/lib/memorialStripeHosting";
+import { formatMemorialDisplayName } from "@/lib/memorialPlanSelection";
 import UpgradeMemorialClient from "./UpgradeMemorialClient";
 
 type RouteSlugParams = { slug?: string };
@@ -101,7 +102,7 @@ export default async function MemorialUpgradePage({
       <UpgradeMemorialClient
         memorialId={memorial.id}
         slug={memorial.slug}
-        fullName={memorial.full_name}
+        fullName={formatMemorialDisplayName(memorial.full_name)}
         hostingPlan={memorial.hosting_plan as string | null}
         planExpiresAt={memorial.plan_expires_at}
         checkout={checkout}

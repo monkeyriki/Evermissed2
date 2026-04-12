@@ -6,6 +6,10 @@ import MemorialForm, {
   type MemorialFormData
 } from "@/components/memorial/MemorialForm";
 import { updateMemorialAction } from "./actions";
+import {
+  formatMemorialDisplayName,
+  formatMemorialSlugForUi
+} from "@/lib/memorialPlanSelection";
 
 type EditMemorialClientProps = {
   memorial: {
@@ -73,7 +77,7 @@ export default function EditMemorialClient({ memorial }: EditMemorialClientProps
       onSubmit={handleSubmit}
       isLoading={isLoading}
       serverBanner={serverError}
-      shellSubtitle={`${memorial.full_name?.trim() || "Memorial"} · /memorials/${(memorial.slug ?? "").trim() || "memorial"}`}
+      shellSubtitle={`${formatMemorialDisplayName(memorial.full_name)} · /memorials/${formatMemorialSlugForUi(memorial.slug ?? "") || "memorial"}`}
     />
   );
 }

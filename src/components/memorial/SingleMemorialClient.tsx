@@ -34,6 +34,7 @@ import {
   type MemorialDbType
 } from "@/lib/memorialTypeLabels";
 import { isLifetimeBonusTributeOrderId } from "@/lib/lifetimeBonusTribute";
+import { formatMemorialDisplayName } from "@/lib/memorialPlanSelection";
 
 type MemorialType = MemorialDbType;
 
@@ -196,6 +197,13 @@ export function SingleMemorialClient({
   const searchParams = useSearchParams();
   const categoryLabels = useMemorialCategoryLabels();
 
+  const displayFullName = useMemo(
+    () => formatMemorialDisplayName(memorial.full_name),
+    [memorial.full_name]
+  );
+  const memorialTitle =
+    displayFullName === "Untitled memorial" ? "Memorial" : displayFullName;
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       // Always share/copy the canonical memorial URL (works for public + unlisted).
@@ -326,8 +334,8 @@ export function SingleMemorialClient({
   };
 
   const shareTitle = useMemo(
-    () => `In memory of ${memorial.full_name?.trim() || "a loved one"}`,
-    [memorial.full_name]
+    () => `In memory of ${displayFullName === "Untitled memorial" ? "a loved one" : displayFullName}`,
+    [displayFullName]
   );
   const shareLinkLabel =
     (memorial.visibility ?? "") === "unlisted"
@@ -517,7 +525,7 @@ export function SingleMemorialClient({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h1 className="truncate font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-                {memorial.full_name?.trim() || "Memorial"}
+                {memorialTitle}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                 <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
@@ -572,7 +580,7 @@ export function SingleMemorialClient({
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 shadow-sm">
             <SafeCoverImage
               src={coverSrc}
-              alt={memorial.full_name?.trim() || "Memorial cover"}
+              alt={`${memorialTitle} — memorial cover`}
               loading="eager"
               className="absolute inset-0 h-full w-full object-cover"
             />

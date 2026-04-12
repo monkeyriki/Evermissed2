@@ -7,6 +7,7 @@ import { SingleMemorialClient } from "@/components/memorial/SingleMemorialClient
 import { PasswordGateWrapper } from "@/components/memorial/PasswordGateWrapper";
 import type { Metadata } from "next";
 import { SITE_URL_PUBLIC } from "@/lib/site";
+import { formatMemorialDisplayName } from "@/lib/memorialPlanSelection";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? SITE_URL_PUBLIC;
 type RouteSlugParams = { slug?: string };
@@ -96,7 +97,9 @@ export async function generateMetadata({
     return { title: "Memorial Not Found" };
   }
 
-  const displayName = memorial.full_name?.trim() || "Memorial";
+  const displayNameRaw = formatMemorialDisplayName(memorial.full_name);
+  const displayName =
+    displayNameRaw === "Untitled memorial" ? "Memorial" : displayNameRaw;
 
   // Draft: no rich preview (not published for the world).
   if (memorial.is_draft) {

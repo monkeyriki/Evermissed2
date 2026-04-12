@@ -130,3 +130,13 @@ export function formatMemorialPickName(fullName: unknown): string {
   const cleaned = sanitizeMemorialPickString(raw);
   return cleaned.length > 0 ? cleaned : "Untitled memorial";
 }
+
+/** Same logic as formatMemorialPickName — use anywhere memorial `full_name` is shown in UI. */
+export const formatMemorialDisplayName = formatMemorialPickName;
+
+/** Shorten pathological slugs in subtitles (DB should be fixed; this avoids UI overflow). */
+export function formatMemorialSlugForUi(slug: string): string {
+  const s = (slug ?? "").trim();
+  if (s.length <= 72) return s;
+  return `${s.slice(0, 36)}…${s.slice(-28)}`;
+}
