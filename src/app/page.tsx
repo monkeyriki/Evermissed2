@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Quote } from "lucide-react";
 import { Button } from "@/components/Button";
 import { CreatingMemorialStepsSection } from "@/components/marketing/CreatingMemorialStepsSection";
 import { WhyChooseUsSection } from "@/components/marketing/WhyChooseUsSection";
+import { getHomepageSeoForMetadata } from "@/lib/homepageSeo";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { FeaturedMemorialHorizontalCard } from "@/components/memorial/FeaturedMemorialHorizontalCard";
 import { HomeClosingCtaSection } from "@/components/marketing/HomeClosingCtaSection";
@@ -14,6 +16,15 @@ import {
 } from "@/lib/memorialTypeLabels";
 
 const HOME_MEMORIAL_LIMIT = 4;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const supabase = await getSupabaseServerClient();
+  const seo = await getHomepageSeoForMetadata(supabase);
+  return {
+    title: seo.title,
+    description: seo.description
+  };
+}
 
 const homeTestimonials = [
   {
