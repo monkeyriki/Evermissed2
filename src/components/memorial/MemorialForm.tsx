@@ -46,8 +46,6 @@ export interface MemorialFormData {
   tags?: string[];
   /** Premium / no third-party ads on this memorial */
   adsFree?: boolean;
-  seoTitle?: string;
-  seoDescription?: string;
 }
 
 type MemorialFormMode = "create" | "edit";
@@ -67,8 +65,6 @@ type MemorialInitialData = {
   gallery_image_urls?: string[] | null;
   tags?: string[] | null;
   ads_free?: boolean | null;
-  seo_title?: string | null;
-  seo_description?: string | null;
   hosting_plan?: string | null;
   plan_expires_at?: string | null;
 };
@@ -97,8 +93,6 @@ function generateSlug(name: string): string {
 
 const DEFAULT_SHELL_SUBTITLE = "Honor and remember those who meant so much.";
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
-const SEO_TITLE_RECOMMENDED = 60;
-const SEO_DESCRIPTION_RECOMMENDED = 160;
 const SLUG_CHECK_DEBOUNCE_MS = 500;
 
 export default function MemorialForm({
@@ -138,8 +132,6 @@ export default function MemorialForm({
   const [galleryError, setGalleryError] = useState<string | null>(null);
   const [tagsInput, setTagsInput] = useState("");
   const [adsFree, setAdsFree] = useState(false);
-  const [seoTitle, setSeoTitle] = useState("");
-  const [seoDescription, setSeoDescription] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [slugChecking, setSlugChecking] = useState(false);
@@ -180,8 +172,6 @@ export default function MemorialForm({
       setStatus(initialData.is_draft ? "draft" : "publish");
       setCoverImageUrl(initialData.cover_image_url ?? "");
       setGalleryUrls(initialData.gallery_image_urls ?? []);
-      setSeoTitle(initialData.seo_title ?? "");
-      setSeoDescription(initialData.seo_description ?? "");
       const plan = getEffectiveHostingPlan({
         hosting_plan: initialData.hosting_plan,
         plan_expires_at: initialData.plan_expires_at
@@ -269,9 +259,7 @@ export default function MemorialForm({
       slug: slug.trim(),
       visibility,
       status,
-      adsFree,
-      seoTitle: seoTitle.trim() || undefined,
-      seoDescription: seoDescription.trim() || undefined
+      adsFree
     };
     if (dateOfBirth) data.dateOfBirth = dateOfBirth;
     if (dateOfDeath) data.dateOfDeath = dateOfDeath;
@@ -470,59 +458,6 @@ export default function MemorialForm({
               <p className="mt-1 text-xs text-slate-500">
                 Comma-separated. Used for directory search (e.g. breed, organization, military).
               </p>
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                SEO Settings
-              </label>
-              <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-                <div>
-                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Meta Title
-                  </label>
-                  <input
-                    type="text"
-                    value={seoTitle}
-                    onChange={(e) => setSeoTitle(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    placeholder="Optional custom title for search engines and social previews"
-                    disabled={isLoading}
-                  />
-                  <p
-                    className={`mt-1 text-xs ${
-                      seoTitle.trim().length > SEO_TITLE_RECOMMENDED
-                        ? "text-amber-700"
-                        : "text-slate-500"
-                    }`}
-                  >
-                    Recommended: {SEO_TITLE_RECOMMENDED} characters. Current:{" "}
-                    {seoTitle.trim().length}
-                  </p>
-                </div>
-                <div className="mt-3">
-                  <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500">
-                    Meta Description
-                  </label>
-                  <textarea
-                    value={seoDescription}
-                    onChange={(e) => setSeoDescription(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    placeholder="Optional custom description for search engines and social previews"
-                    rows={3}
-                    disabled={isLoading}
-                  />
-                  <p
-                    className={`mt-1 text-xs ${
-                      seoDescription.trim().length > SEO_DESCRIPTION_RECOMMENDED
-                        ? "text-amber-700"
-                        : "text-slate-500"
-                    }`}
-                  >
-                    Recommended: {SEO_DESCRIPTION_RECOMMENDED} characters. Current:{" "}
-                    {seoDescription.trim().length}
-                  </p>
-                </div>
-              </div>
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">
