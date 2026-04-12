@@ -30,12 +30,16 @@ export function HomeClosingCtaSection() {
           >
             Create a Memorial
           </Link>
-          <Link
-            href="/#how-it-works"
+          {/*
+            Native <a href="#…"> so the browser scrolls to #how-it-works. next/link to "/#how-it-works"
+            on the same page often does not scroll (client navigation skips hash scroll).
+          */}
+          <a
+            href="#how-it-works"
             className="inline-flex min-w-[200px] items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-sm font-semibold text-[#e07a3f] shadow-sm transition hover:border-[#e07a3f]/30 hover:bg-[#fffaf7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07a3f]/40 focus-visible:ring-offset-2"
           >
             Learn More
-          </Link>
+          </a>
         </div>
         <p className="mt-8 text-xs text-slate-500 sm:text-sm">
           Free to create <span className="text-slate-400">•</span> No credit card required
