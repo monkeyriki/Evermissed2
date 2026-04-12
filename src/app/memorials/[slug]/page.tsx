@@ -250,14 +250,42 @@ export default async function MemorialSlugPage({
 
   const memorialAds = await buildMemorialAdsPayload(supabase, memorial);
 
-  const { data: tributes } = await supabase
+  const { data: tributeRows } = await supabase
     .from("virtual_tributes")
     .select(
-      "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id"
+      "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id, purchaser_profile:purchaser_id ( display_name )"
     )
     .eq("memorial_id", memorial.id)
     .order("created_at", { ascending: false })
     .limit(50);
+
+  type PurchaserProfileEmbed =
+    | { display_name: string | null }
+    | { display_name: string | null }[]
+    | null
+    | undefined;
+
+  function profileDisplayNameFromEmbed(embed: PurchaserProfileEmbed): string | null {
+    if (embed == null) return null;
+    const row = Array.isArray(embed) ? embed[0] : embed;
+    return row?.display_name ?? null;
+  }
+
+  const tributes = (tributeRows ?? []).map((row) => {
+    const r = row as typeof row & { purchaser_profile?: PurchaserProfileEmbed };
+    return {
+      id: r.id,
+      message: r.message,
+      created_at: r.created_at,
+      purchaser_id: r.purchaser_id,
+      guest_name: r.guest_name,
+      is_approved: r.is_approved,
+      store_item_id: r.store_item_id,
+      highlight_until: r.highlight_until,
+      order_id: r.order_id,
+      purchaser_display_name: profileDisplayNameFromEmbed(r.purchaser_profile)
+    };
+  });
 
   const { data: storeItems } = await supabase
     .from("store_items")

@@ -30,6 +30,7 @@ export type CreatedTributeForClient = {
   store_item_id: string | null;
   highlight_until: string | null;
   order_id?: string | null;
+  purchaser_display_name?: string | null;
 };
 
 type TributeActionResult = {
@@ -41,7 +42,19 @@ type TributeActionResult = {
 };
 
 const FREE_TRIBUTE_SELECT =
-  "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id";
+  "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id, purchaser_profile:purchaser_id ( display_name )";
+
+type PurchaserProfileEmbed =
+  | { display_name: string | null }
+  | { display_name: string | null }[]
+  | null
+  | undefined;
+
+function profileDisplayNameFromEmbed(embed: PurchaserProfileEmbed): string | null {
+  if (embed == null) return null;
+  const p = Array.isArray(embed) ? embed[0] : embed;
+  return p?.display_name ?? null;
+}
 
 function mapFreeTributeRow(row: {
   id: string;
@@ -53,6 +66,7 @@ function mapFreeTributeRow(row: {
   store_item_id: string | null;
   highlight_until: string | null;
   order_id: string | null;
+  purchaser_profile?: PurchaserProfileEmbed;
 }): CreatedTributeForClient {
   return {
     id: row.id,
@@ -63,7 +77,8 @@ function mapFreeTributeRow(row: {
     is_approved: row.is_approved,
     store_item_id: row.store_item_id,
     highlight_until: row.highlight_until,
-    order_id: row.order_id
+    order_id: row.order_id,
+    purchaser_display_name: profileDisplayNameFromEmbed(row.purchaser_profile)
   };
 }
 

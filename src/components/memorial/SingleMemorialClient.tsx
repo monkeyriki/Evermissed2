@@ -49,6 +49,8 @@ type TributeItem = {
   highlight_until: string | null;
   /** Set for paid tributes; admin grants use `admin_grant:…`. */
   order_id?: string | null;
+  /** From `profiles.display_name` when `purchaser_id` is set (server-resolved). */
+  purchaser_display_name?: string | null;
 };
 
 type StoreItem = {
@@ -418,8 +420,12 @@ export function SingleMemorialClient({
     if (orderId.startsWith("admin_grant:")) {
       return "EverMissed Team";
     }
-    if (t.purchaser_id) return "A registered user";
-    if (t.guest_name?.trim()) return t.guest_name.trim();
+    if (!t.purchaser_id) {
+      if (t.guest_name?.trim()) return t.guest_name.trim();
+      return "Anonymous";
+    }
+    const fromProfile = t.purchaser_display_name?.trim();
+    if (fromProfile) return fromProfile;
     return "Anonymous";
   };
 
