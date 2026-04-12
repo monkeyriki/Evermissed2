@@ -46,13 +46,6 @@ const compareRows: Array<{
     basic: { kind: "cross" },
     premium: { kind: "check" },
     lifetime: { kind: "check" }
-  },
-  {
-    title: "Price & billing",
-    description: "How hosting is billed for this memorial.",
-    basic: { kind: "text", value: "Free" },
-    premium: { kind: "text", value: "$7 monthly", style: "planPrice" },
-    lifetime: { kind: "text", value: "$99 one-time", style: "planPrice" }
   }
 ];
 
