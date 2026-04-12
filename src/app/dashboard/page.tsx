@@ -165,7 +165,7 @@ export default async function DashboardPage() {
       )}
 
       <section aria-labelledby="dash-memorials-heading">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2
               id="dash-memorials-heading"
