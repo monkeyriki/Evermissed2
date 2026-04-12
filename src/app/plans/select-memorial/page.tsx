@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import { awaitRouteSearchParams } from "@/lib/awaitRouteSearchParams";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import type { PlansTier } from "@/lib/plansTier";
 
@@ -25,9 +26,10 @@ function planTitle(tier: PlansTier): string {
 export default async function PlansSelectMemorialPage({
   searchParams
 }: {
-  searchParams?: { plan?: string | string[] };
+  searchParams?: Promise<{ plan?: string | string[] }> | { plan?: string | string[] };
 }) {
-  const tier = parsePlansTier(searchParams);
+  const sp = (await awaitRouteSearchParams(searchParams)) ?? {};
+  const tier = parsePlansTier(sp);
   if (!tier) {
     redirect("/plans");
   }

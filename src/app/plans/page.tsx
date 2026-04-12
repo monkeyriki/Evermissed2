@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check, Sparkles, Heart, Infinity, X } from "lucide-react";
-import { Button } from "@/components/Button";
+import { ButtonLink } from "@/components/ButtonLink";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 
 type CompareCell =
@@ -176,16 +176,20 @@ export default function PlansPage() {
       contentClassName="mt-6 space-y-12"
     >
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href="/memorials/new">
-          <Button variant="accent" className="px-6 py-2.5 text-sm font-semibold">
-            Create a memorial
-          </Button>
-        </Link>
-        <Link href="/memorials">
-          <Button variant="secondary" className="px-6 py-2.5 text-sm font-semibold">
-            Browse memorials
-          </Button>
-        </Link>
+        <ButtonLink
+          href="/memorials/new"
+          variant="accent"
+          className="px-6 py-2.5 text-sm font-semibold"
+        >
+          Create a memorial
+        </ButtonLink>
+        <ButtonLink
+          href="/memorials"
+          variant="secondary"
+          className="px-6 py-2.5 text-sm font-semibold"
+        >
+          Browse memorials
+        </ButtonLink>
       </div>
 
       <section aria-labelledby="plans-cards-heading">
@@ -228,37 +232,31 @@ export default function PlansPage() {
                 </ul>
                 <div className="mt-auto shrink-0 pt-6">
                   {plan.cta.kind === "basic" && (
-                    <Link href="/memorials/new" className="block w-full">
-                      <Button
-                        variant="secondary"
-                        className="w-full py-2.5 text-sm font-semibold"
-                      >
-                        Create a memorial
-                      </Button>
-                    </Link>
+                    <ButtonLink
+                      href="/memorials/new"
+                      variant="secondary"
+                      className="w-full py-2.5 text-sm font-semibold"
+                    >
+                      Create a memorial
+                    </ButtonLink>
                   )}
                   {plan.cta.kind === "premium" && (
-                    <Link
+                    <ButtonLink
                       href="/plans/continue-checkout?plan=premium"
-                      className="block w-full"
+                      variant="accent"
+                      className="w-full py-2.5 text-sm font-semibold"
                     >
-                      <Button
-                        variant="accent"
-                        className="w-full py-2.5 text-sm font-semibold"
-                      >
-                        Subscribe
-                      </Button>
-                    </Link>
+                      Subscribe
+                    </ButtonLink>
                   )}
                   {plan.cta.kind === "lifetime" && (
-                    <Link href="/plans/continue-checkout?plan=lifetime" className="block w-full">
-                      <Button
-                        variant="accent"
-                        className="w-full py-2.5 text-sm font-semibold"
-                      >
-                        Pay once
-                      </Button>
-                    </Link>
+                    <ButtonLink
+                      href="/plans/continue-checkout?plan=lifetime"
+                      variant="accent"
+                      className="w-full py-2.5 text-sm font-semibold"
+                    >
+                      Pay once
+                    </ButtonLink>
                   )}
                 </div>
               </div>

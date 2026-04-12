@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
+import { awaitRouteSearchParams } from "@/lib/awaitRouteSearchParams";
 import {
   parseMemorialPlanCheckoutSku
 } from "@/lib/memorialStripeHosting";
@@ -29,9 +30,12 @@ function parsePlansTier(searchParams?: {
 export default async function PlansContinueCheckoutPage({
   searchParams
 }: {
-  searchParams?: { plan?: string | string[]; sku?: string | string[] };
+  searchParams?:
+    | Promise<{ plan?: string | string[]; sku?: string | string[] }>
+    | { plan?: string | string[]; sku?: string | string[] };
 }) {
-  const tier = parsePlansTier(searchParams);
+  const sp = (await awaitRouteSearchParams(searchParams)) ?? {};
+  const tier = parsePlansTier(sp);
   if (!tier) {
     redirect("/plans");
   }

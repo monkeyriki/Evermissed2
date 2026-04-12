@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { awaitRouteSearchParams } from "@/lib/awaitRouteSearchParams";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { parseMemorialPlanCheckoutSku } from "@/lib/memorialStripeHosting";
 import type { PlansTier } from "@/lib/plansTier";
@@ -18,15 +19,21 @@ export const metadata = {
 export default async function MemorialNewPage({
   searchParams
 }: {
-  searchParams?: {
+  searchParams?: Promise<{
+    firstName?: string | string[];
+    lastName?: string | string[];
+    checkoutPlan?: string | string[];
+    hosting?: string | string[];
+  }> | {
     firstName?: string | string[];
     lastName?: string | string[];
     checkoutPlan?: string | string[];
     hosting?: string | string[];
   };
 }) {
-  const firstNameRaw = searchParams?.firstName;
-  const lastNameRaw = searchParams?.lastName;
+  const sp = (await awaitRouteSearchParams(searchParams)) ?? {};
+  const firstNameRaw = sp.firstName;
+  const lastNameRaw = sp.lastName;
   const firstName =
     (Array.isArray(firstNameRaw) ? firstNameRaw[0] : firstNameRaw)?.trim() ??
     "";
@@ -38,7 +45,7 @@ export default async function MemorialNewPage({
     .replace(/\s+/g, " ")
     .trim();
 
-  const checkoutPlanRaw = searchParams?.checkoutPlan;
+  const checkoutPlanRaw = sp.checkoutPlan;
   const checkoutPlanStr =
     typeof checkoutPlanRaw === "string"
       ? checkoutPlanRaw
@@ -46,7 +53,7 @@ export default async function MemorialNewPage({
         ? checkoutPlanRaw[0]
         : "";
   const checkoutPlanAfterCreate = parseMemorialPlanCheckoutSku(checkoutPlanStr);
-  const hostingAfterCreate = parseHostingParam(searchParams?.hosting);
+  const hostingAfterCreate = parseHostingParam(sp.hosting);
 
   const nextPath = (() => {
     const params = new URLSearchParams();
