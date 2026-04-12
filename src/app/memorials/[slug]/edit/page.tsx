@@ -68,11 +68,69 @@ export default async function EditMemorialPage({
     .eq("memorial_id", memorial.id)
     .order("position", { ascending: true });
 
+  type PurchaserProfileEmbed =
+    | { display_name: string | null }
+    | { display_name: string | null }[]
+    | null
+    | undefined;
+
+  function profileDisplayNameFromEmbed(embed: PurchaserProfileEmbed): string | null {
+    if (embed == null) return null;
+    const row = Array.isArray(embed) ? embed[0] : embed;
+    return row?.display_name ?? null;
+  }
+
+  let pendingGuestbookComments: {
+    id: string;
+    message: string | null;
+    created_at: string;
+    guest_name: string | null;
+    purchaser_id: string | null;
+    purchaser_display_name: string | null;
+  }[] = [];
+
+  if (isOwner) {
+    const { data: pendingRows } = await supabase
+      .from("virtual_tributes")
+      .select(
+        "id, message, created_at, guest_name, purchaser_id, purchaser_profile:purchaser_id ( display_name )"
+      )
+      .eq("memorial_id", memorial.id)
+      .eq("is_approved", false)
+      .is("store_item_id", null)
+      .order("created_at", { ascending: false });
+
+    pendingGuestbookComments = (pendingRows ?? []).map((row) => {
+      const r = row as {
+        id: string;
+        message: string | null;
+        created_at: string;
+        guest_name: string | null;
+        purchaser_id: string | null;
+        purchaser_profile?: PurchaserProfileEmbed;
+      };
+      return {
+        id: r.id,
+        message: r.message,
+        created_at: r.created_at,
+        guest_name: r.guest_name,
+        purchaser_id: r.purchaser_id,
+        purchaser_display_name: profileDisplayNameFromEmbed(r.purchaser_profile)
+      };
+    });
+  }
+
   const memorialWithGallery = {
     ...memorial,
     gallery_image_urls: galleryRows?.map((r) => (r as any).url) ?? []
   };
 
-  return <EditMemorialClient memorial={memorialWithGallery as any} />;
+  return (
+    <EditMemorialClient
+      memorial={memorialWithGallery as any}
+      isMemorialOwner={isOwner}
+      pendingGuestbookComments={pendingGuestbookComments}
+    />
+  );
 }
 
