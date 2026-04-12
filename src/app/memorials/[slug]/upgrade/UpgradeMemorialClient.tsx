@@ -188,10 +188,10 @@ export default function UpgradeMemorialClient({
             <h2 className="shrink-0 font-serif text-base font-semibold text-slate-900">
               Premium — Monthly
             </h2>
-            <p className="mt-1 text-lg font-bold tabular-nums text-teal-800">$7 / month</p>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
               Larger gallery, no platform ads, ongoing updates while subscribed.
             </p>
+            <p className="mt-4 text-2xl font-bold tabular-nums text-slate-800">$7 / month</p>
             <button
               type="button"
               disabled={paidActive || loadingSku !== null}
@@ -205,10 +205,10 @@ export default function UpgradeMemorialClient({
             <h2 className="shrink-0 font-serif text-base font-semibold text-slate-900">
               Premium — Yearly
             </h2>
-            <p className="mt-1 text-lg font-bold tabular-nums text-teal-800">$49 / year</p>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
               Same benefits as monthly, billed once per year.
             </p>
+            <p className="mt-4 text-2xl font-bold tabular-nums text-slate-800">$49 / year</p>
             <button
               type="button"
               disabled={paidActive || loadingSku !== null}
@@ -220,11 +220,11 @@ export default function UpgradeMemorialClient({
           </div>
           <div className="flex h-full min-h-0 flex-col rounded-2xl border border-amber-200/90 bg-amber-50/50 p-5 shadow-sm backdrop-blur ring-1 ring-amber-200/60">
             <h2 className="shrink-0 font-serif text-base font-semibold text-slate-900">Lifetime</h2>
-            <p className="mt-1 text-lg font-bold tabular-nums text-amber-900">$99 one-time</p>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
               One-time payment. Keep expanded gallery and no platform ads permanently for this
               memorial.
             </p>
+            <p className="mt-4 text-2xl font-bold tabular-nums text-slate-800">$99 one-time</p>
             <button
               type="button"
               disabled={loadingSku !== null}
