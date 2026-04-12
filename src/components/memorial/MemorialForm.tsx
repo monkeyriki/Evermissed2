@@ -764,33 +764,30 @@ export default function MemorialForm({
                 </p>
               </div>
             ) : (
-              <div
-                className="rounded-lg border border-slate-200 bg-slate-50/90 p-3 opacity-50 cursor-not-allowed select-none"
-                aria-disabled="true"
-              >
+              <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
                 <div className="flex items-start gap-3">
                   <Lock
-                    className="mt-0.5 h-4 w-4 shrink-0 text-slate-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-orange-500"
                     aria-hidden
                   />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <span className="text-sm font-medium text-slate-800">
+                    <p className="text-sm font-medium text-slate-800">
                       Upgrade this memorial to remove ads
-                    </span>
+                    </p>
                     <p className="text-xs leading-relaxed text-slate-600">
                       Premium and Lifetime memorials automatically disable platform ads.
                     </p>
                     {isEdit && slug.trim() ? (
                       <Link
                         href={`/memorials/${slug.trim()}/upgrade`}
-                        className="pointer-events-auto inline-flex text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-900"
+                        className="inline-flex text-xs font-semibold text-amber-600 underline underline-offset-2 hover:text-amber-700"
                       >
                         Upgrade this memorial
                       </Link>
                     ) : (
                       <Link
                         href="/plans"
-                        className="pointer-events-auto inline-flex text-xs font-semibold text-amber-800 underline underline-offset-2 hover:text-amber-900"
+                        className="inline-flex text-xs font-semibold text-amber-600 underline underline-offset-2 hover:text-amber-700"
                       >
                         View plans
                       </Link>
