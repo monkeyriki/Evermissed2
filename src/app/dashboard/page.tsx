@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { CreditCard, Heart, LayoutGrid, Sparkles } from "lucide-react";
+import { CreditCard, Heart, LayoutGrid, List, Sparkles } from "lucide-react";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { Button } from "@/components/Button";
@@ -68,15 +68,15 @@ export default async function DashboardPage() {
           </div>
         </Link>
         <Link
-          href="/memorials"
+          href="/dashboard#dash-memorials-heading"
           className="flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-4 shadow-sm backdrop-blur transition hover:border-amber-200/80 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 focus-visible:ring-offset-2"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 ring-1 ring-slate-200">
-            <LayoutGrid className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            <List className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           </span>
           <div>
-            <p className="text-sm font-semibold text-slate-900">Directory</p>
-            <p className="text-xs text-slate-500">Browse public</p>
+            <p className="text-sm font-semibold text-slate-900">Your memorials</p>
+            <p className="text-xs text-slate-500">Jump to your list</p>
           </div>
         </Link>
         <Link
