@@ -1,4 +1,5 @@
-const MAX_TAGS = 20;
+/** Max tags per memorial (form + server normalization). */
+export const MAX_TAGS = 10;
 const MAX_TAG_LEN = 40;
 
 /**
@@ -13,6 +14,23 @@ export function normalizeTagToken(raw: string | null | undefined): string | null
     .slice(0, MAX_TAG_LEN);
   if (t.length < 2) return null;
   return t;
+}
+
+/**
+ * Parse input into all valid deduped tags (no max) — for form validation before capping.
+ */
+export function parseAllTagsFromInput(input: string | undefined | null): string[] {
+  if (!input?.trim()) return [];
+  const parts = input.split(/[\n,]+/);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const p of parts) {
+    const n = normalizeTagToken(p);
+    if (!n || seen.has(n)) continue;
+    seen.add(n);
+    out.push(n);
+  }
+  return out;
 }
 
 /**

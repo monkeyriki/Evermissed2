@@ -1,4 +1,4 @@
-import { normalizeTagToken } from "@/lib/memorialTags";
+import { MAX_TAGS, normalizeTagToken } from "@/lib/memorialTags";
 
 export type MemorialDirectorySearchParams = {
   search?: string;
@@ -45,7 +45,7 @@ export function parseTagsFilterParam(tagsParam: string | undefined): string[] {
     if (!n || seen.has(n)) continue;
     seen.add(n);
     out.push(n);
-    if (out.length >= 15) break;
+    if (out.length >= MAX_TAGS) break;
   }
   return out;
 }

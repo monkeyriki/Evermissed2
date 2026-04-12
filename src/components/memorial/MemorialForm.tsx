@@ -15,7 +15,12 @@ import {
 } from "lucide-react";
 import { uploadCoverImageAction } from "@/app/memorials/actions/uploadCoverImage";
 import { checkMemorialSlugAvailabilityAction } from "@/app/memorials/new/actions";
-import { normalizeTagsFromInput, tagsToInputString } from "@/lib/memorialTags";
+import {
+  MAX_TAGS,
+  normalizeTagsFromInput,
+  parseAllTagsFromInput,
+  tagsToInputString
+} from "@/lib/memorialTags";
 import { sanitizeMemorialStory } from "@/lib/sanitizeMemorialStory";
 import MemorialStoryEditor, {
   type MemorialStoryEditorHandle
@@ -231,6 +236,9 @@ export default function MemorialForm({
     setSlug(generateSlug(value));
   };
 
+  const tagsParsedCount = parseAllTagsFromInput(tagsInput).length;
+  const tagsOverLimit = tagsParsedCount > MAX_TAGS;
+
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
     if (!fullName.trim()) newErrors.fullName = "Full name is required";
@@ -244,6 +252,9 @@ export default function MemorialForm({
     }
     if (dateOfDeath && dateOfDeath > TODAY_ISO) {
       newErrors.dateOfDeath = "Date of death cannot be in the future.";
+    }
+    if (tagsParsedCount > MAX_TAGS) {
+      newErrors.tags = "Maximum 10 tags allowed";
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -472,12 +483,23 @@ export default function MemorialForm({
                 type="text"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-400"
+                aria-invalid={tagsOverLimit}
+                className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 ${
+                  tagsOverLimit
+                    ? "border-amber-400 focus:border-amber-500 focus:ring-amber-400"
+                    : "border-slate-200 focus:border-slate-400 focus:ring-slate-400"
+                }`}
                 placeholder="e.g. veteran, golden-retriever, acme-funeral-home"
                 disabled={isLoading}
               />
+              {tagsOverLimit ? (
+                <p className="mt-1 text-sm text-amber-800" role="alert">
+                  Maximum 10 tags allowed
+                </p>
+              ) : null}
               <p className="mt-1 text-xs text-slate-500">
-                Comma-separated. Used for directory search (e.g. breed, organization, military).
+                Comma-separated, up to {MAX_TAGS}. Used for directory search only (not shown on the
+                memorial page).
               </p>
             </div>
             <div>

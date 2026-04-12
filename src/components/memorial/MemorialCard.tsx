@@ -19,7 +19,6 @@ export type MemorialCardProps = {
   description?: string | null;
   city?: string | null;
   slug: string;
-  tags?: string[];
   tributeCount?: number;
   photosCount?: number;
   /** Public cover image URL (e.g. Supabase storage). */
@@ -71,7 +70,6 @@ export default function MemorialCard({
   description,
   city,
   slug,
-  tags = [],
   tributeCount = 0,
   photosCount = 0,
   coverImageUrl,
@@ -137,23 +135,6 @@ export default function MemorialCard({
                 <span className="truncate">{city}</span>
               </div>
             ) : null}
-            {tags.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {tags.slice(0, 4).map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full bg-amber-50/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-900/90 ring-1 ring-amber-200/60"
-                  >
-                    {t.replace(/-/g, " ")}
-                  </span>
-                ))}
-                {tags.length > 4 && (
-                  <span className="text-[10px] text-slate-500">
-                    +{tags.length - 4}
-                  </span>
-                )}
-              </div>
-            )}
           </div>
           <div className="mt-5 shrink-0 border-t border-slate-100 pt-4">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">

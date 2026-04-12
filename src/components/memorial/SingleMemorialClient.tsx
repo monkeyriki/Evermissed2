@@ -503,9 +503,6 @@ export function SingleMemorialClient({
     memorial.date_of_death
   );
   const story = memorial.story ?? null;
-  const displayTags = (memorial.tags ?? []).filter(
-    (t): t is string => typeof t === "string" && t.trim().length > 0
-  );
   const coverSrc = resolveMemorialCardCoverUrl(
     memorial.cover_image_url,
     galleryMedia[0]?.image_url ?? null
@@ -539,18 +536,6 @@ export function SingleMemorialClient({
                   </span>
                 )}
               </div>
-              {displayTags.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Memorial tags">
-                  {displayTags.map((t, i) => (
-                    <span
-                      key={`${t}-${i}`}
-                      className="inline-flex max-w-full items-center rounded-full border border-slate-200/90 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600"
-                    >
-                      <span className="truncate">{t.replace(/-/g, " ")}</span>
-                    </span>
-                  ))}
-                </div>
-              )}
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className="text-xs font-medium uppercase tracking-wide text-slate-400">

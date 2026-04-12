@@ -193,7 +193,6 @@ export default async function MemorialsHumansPage({
                 description={m.story}
                 city={m.city}
                 slug={m.slug}
-                tags={m.tags ?? []}
                 tributeCount={tributeCountByMemorialId.get(m.id) ?? 0}
                 photosCount={photoCountByMemorialId.get(m.id) ?? 0}
                 coverImageUrl={m.cover_image_url}
