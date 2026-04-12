@@ -1,5 +1,6 @@
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import MemorialCard from "@/components/memorial/MemorialCard";
+import { MemorialDirectoryCategoryToggle } from "@/components/memorial/MemorialDirectoryCategoryToggle";
 import DirectoryFilters from "@/components/memorial/DirectoryFilters";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import Link from "next/link";
@@ -148,6 +149,10 @@ export default async function MemorialsHumansPage({
       contentClassName="mt-6"
     >
       <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>
+        <MemorialDirectoryCategoryToggle
+          humanLabel={categoryLabels.humanPlural}
+          petLabel={categoryLabels.petPlural}
+        />
         <DirectoryFilters
           currentSearch={resolvedSearchParams.search}
           currentCity={resolvedSearchParams.city}

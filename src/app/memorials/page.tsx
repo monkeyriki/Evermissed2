@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import MemorialCard from "@/components/memorial/MemorialCard";
+import { MemorialDirectoryCategoryToggle } from "@/components/memorial/MemorialDirectoryCategoryToggle";
 import DirectoryFilters from "@/components/memorial/DirectoryFilters";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { DirectoryPaginationControls } from "@/components/memorial/DirectoryPaginationControls";
@@ -145,20 +146,10 @@ export default async function MemorialsIndexPage({
       contentClassName="mt-6"
     >
       <DirectoryLayoutWithAds sidebarHtml={directoryAds.sidebarHtml}>
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link
-          href="/memorials/humans"
-          className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
-        >
-          {categoryLabels.humanPlural}
-        </Link>
-        <Link
-          href="/memorials/pets"
-          className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-[#e07a3f]/30 hover:text-[#c45d2c]"
-        >
-          {categoryLabels.petPlural}
-        </Link>
-      </div>
+      <MemorialDirectoryCategoryToggle
+        humanLabel={categoryLabels.humanPlural}
+        petLabel={categoryLabels.petPlural}
+      />
 
       <DirectoryFilters
         currentSearch={resolvedSearchParams.search}
