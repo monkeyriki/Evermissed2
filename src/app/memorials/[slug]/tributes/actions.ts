@@ -19,12 +19,53 @@ type CreateTributeInput = {
   guest_name?: string;
 };
 
+/** Row returned to the client after creating a free-text tribute (guestbook message). */
+export type CreatedTributeForClient = {
+  id: string;
+  message: string | null;
+  created_at: string;
+  purchaser_id: string | null;
+  guest_name: string | null;
+  is_approved: boolean;
+  store_item_id: string | null;
+  highlight_until: string | null;
+  order_id?: string | null;
+};
+
 type TributeActionResult = {
   ok: boolean;
   error?: string;
   /** Free-text posts await owner approval unless the poster owns the memorial. */
   pending_moderation?: boolean;
+  tribute?: CreatedTributeForClient;
 };
+
+const FREE_TRIBUTE_SELECT =
+  "id, message, created_at, purchaser_id, guest_name, is_approved, store_item_id, highlight_until, order_id";
+
+function mapFreeTributeRow(row: {
+  id: string;
+  message: string | null;
+  created_at: string;
+  purchaser_id: string | null;
+  guest_name: string | null;
+  is_approved: boolean;
+  store_item_id: string | null;
+  highlight_until: string | null;
+  order_id: string | null;
+}): CreatedTributeForClient {
+  return {
+    id: row.id,
+    message: row.message,
+    created_at: row.created_at,
+    purchaser_id: row.purchaser_id,
+    guest_name: row.guest_name,
+    is_approved: row.is_approved,
+    store_item_id: row.store_item_id,
+    highlight_until: row.highlight_until,
+    order_id: row.order_id
+  };
+}
 
 export async function createTributeAction(
   input: CreateTributeInput
@@ -120,13 +161,20 @@ export async function createTributeAction(
         is_approved: false
       };
 
-  const { error } = await supabase.from("virtual_tributes").insert(insertRow);
-  if (error) {
+  const { data: inserted, error: insertError } = await supabase
+    .from("virtual_tributes")
+    .insert(insertRow)
+    .select(FREE_TRIBUTE_SELECT)
+    .single();
+
+  if (insertError || !inserted) {
     return { ok: false, error: "Failed to post tribute. Please try again." };
   }
 
+  const tribute = mapFreeTributeRow(inserted);
+
   if (isOwnerFreePost) {
-    return { ok: true, pending_moderation: false };
+    return { ok: true, pending_moderation: false, tribute };
   }
 
   try {
@@ -187,7 +235,7 @@ export async function createTributeAction(
     );
   }
 
-  return { ok: true, pending_moderation: true };
+  return { ok: true, pending_moderation: true, tribute };
 }
 
 /**

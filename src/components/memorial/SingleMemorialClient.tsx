@@ -179,7 +179,10 @@ export function SingleMemorialClient({
   const [tributeMessage, setTributeMessage] = useState("");
   const [tributeGuestName, setTributeGuestName] = useState("");
   const [tributeError, setTributeError] = useState<string | null>(null);
-  const [freeTributeNotice, setFreeTributeNotice] = useState<string | null>(null);
+  /** Shown after posting on someone else's memorial (pending moderation). */
+  const [guestPendingApprovalMessage, setGuestPendingApprovalMessage] = useState<
+    string | null
+  >(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [tributes, setTributes] = useState<TributeItem[]>(initialTributes ?? []);
   const [approveLoadingId, setApproveLoadingId] = useState<string | null>(null);
@@ -217,12 +220,6 @@ export function SingleMemorialClient({
     const t = setTimeout(() => setShareToast(null), 3500);
     return () => clearTimeout(t);
   }, [shareToast]);
-
-  useEffect(() => {
-    if (!freeTributeNotice) return;
-    const t = setTimeout(() => setFreeTributeNotice(null), 10000);
-    return () => clearTimeout(t);
-  }, [freeTributeNotice]);
 
   useEffect(() => {
     if (!payModalItemId) return;
@@ -392,17 +389,28 @@ export function SingleMemorialClient({
       return;
     }
 
-    if (result.pending_moderation === false) {
-      setFreeTributeNotice(null);
-      router.refresh();
-    } else {
-      setFreeTributeNotice(
-        "Thank you. Your message was submitted and is pending approval by the memorial owner."
-      );
-    }
     setTributeMessage("");
     setTributeGuestName("");
-    setShowForm(false);
+    setTributeError(null);
+
+    if (result.tribute) {
+      setTributes((prev) => {
+        if (prev.some((t) => t.id === result.tribute!.id)) return prev;
+        return [{ ...result.tribute } as TributeItem, ...prev];
+      });
+    }
+
+    if (result.pending_moderation === false) {
+      setGuestPendingApprovalMessage(null);
+      setShowForm(false);
+    } else {
+      setGuestPendingApprovalMessage(
+        "Your message has been submitted and is pending approval."
+      );
+      setShowForm(true);
+    }
+
+    router.refresh();
   };
 
   const tributeDisplayName = (t: TributeItem) => {
@@ -762,15 +770,6 @@ export function SingleMemorialClient({
             </div>
           </div>
 
-          {freeTributeNotice && (
-            <div
-              className="mb-4 rounded-xl border border-amber-200 bg-amber-50/90 p-3 text-sm text-amber-950"
-              role="status"
-            >
-              {freeTributeNotice}
-            </div>
-          )}
-
           {canModerate && pendingFreeTributes.length > 0 && (
             <div className="mb-5 space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
               <h3 className="text-sm font-semibold text-amber-900">
@@ -992,58 +991,81 @@ export function SingleMemorialClient({
           <div className="mt-4">
             <button
               type="button"
-              onClick={() => setShowForm((v) => !v)}
+              onClick={() => {
+                setShowForm((v) => {
+                  if (!v) setGuestPendingApprovalMessage(null);
+                  return !v;
+                });
+              }}
               className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
             >
               {showForm ? "Cancel" : "Write a free message"}
             </button>
             {showForm && (
-              <form onSubmit={handleCreateTribute} className="mt-4 space-y-2">
-                {!isAuthenticated && (
-                  <div>
-                    <label htmlFor="tribute-guest-name" className="mb-1 block text-sm font-medium text-slate-700">
-                      Your name (optional)
-                    </label>
-                    <input
-                      id="tribute-guest-name"
-                      type="text"
-                      value={tributeGuestName}
-                      onChange={(e) => setTributeGuestName(e.target.value)}
-                      maxLength={50}
-                      placeholder="e.g. Maria Rossi"
-                      className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    />
+              <div className="mt-4 space-y-2">
+                {guestPendingApprovalMessage ? (
+                  <div
+                    className="rounded-xl border border-emerald-200/90 bg-emerald-50/95 p-4 text-sm text-emerald-950 shadow-sm"
+                    role="status"
+                  >
+                    <p>{guestPendingApprovalMessage}</p>
+                    <button
+                      type="button"
+                      onClick={() => setGuestPendingApprovalMessage(null)}
+                      className="mt-3 inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-4 py-2 text-xs font-semibold text-emerald-900 shadow-sm transition-colors hover:bg-emerald-100/80"
+                    >
+                      Write another message
+                    </button>
                   </div>
+                ) : (
+                  <form onSubmit={handleCreateTribute} className="space-y-2">
+                    {!isAuthenticated && (
+                      <div>
+                        <label htmlFor="tribute-guest-name" className="mb-1 block text-sm font-medium text-slate-700">
+                          Your name (optional)
+                        </label>
+                        <input
+                          id="tribute-guest-name"
+                          type="text"
+                          value={tributeGuestName}
+                          onChange={(e) => setTributeGuestName(e.target.value)}
+                          maxLength={50}
+                          placeholder="e.g. Maria Rossi"
+                          className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        />
+                      </div>
+                    )}
+                    <textarea
+                      rows={4}
+                      value={tributeMessage}
+                      onChange={(e) => setTributeMessage(e.target.value)}
+                      maxLength={500}
+                      className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      placeholder="Share a memory or condolence..."
+                    />
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-400">
+                        {tributeMessage.length} / 500
+                      </span>
+                      {tributeError && (
+                        <span className="text-red-500">{tributeError}</span>
+                      )}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="mt-1 inline-flex items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isSubmitting ? "Posting..." : "Post tribute"}
+                    </button>
+                    {!isAuthenticated && (
+                      <p className="text-xs text-slate-400">
+                        Posted as guest — your message will be visible after approval.
+                      </p>
+                    )}
+                  </form>
                 )}
-                <textarea
-                  rows={4}
-                  value={tributeMessage}
-                  onChange={(e) => setTributeMessage(e.target.value)}
-                  maxLength={500}
-                  className="w-full rounded-lg border border-slate-200 p-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-                  placeholder="Share a memory or condolence..."
-                />
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">
-                    {tributeMessage.length} / 500
-                  </span>
-                  {tributeError && (
-                    <span className="text-red-500">{tributeError}</span>
-                  )}
-                </div>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="mt-1 inline-flex items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isSubmitting ? "Posting..." : "Post tribute"}
-                </button>
-                {!isAuthenticated && (
-                  <p className="text-xs text-slate-400">
-                    Posted as guest — your message will be visible after approval.
-                  </p>
-                )}
-              </form>
+              </div>
             )}
           </div>
         </section>
