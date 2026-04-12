@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { getSupabaseServerClient } from "@/lib/supabaseServer";
 import { awaitRouteSearchParams } from "@/lib/awaitRouteSearchParams";
 import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
+import {
+  dedupeMemorialRowsById,
+  formatMemorialPickName,
+  normalizeMemorialPlanRows
+} from "@/lib/memorialPlanSelection";
 import type { PlansTier } from "@/lib/plansTier";
 
 export const metadata = {
@@ -45,13 +50,13 @@ export default async function PlansSelectMemorialPage({
     redirect(`/auth/login?next=${encodeURIComponent(returnPath)}`);
   }
 
-  const { data: memorials } = await supabase
+  const { data: memorialsRaw } = await supabase
     .from("memorials")
     .select("id, slug, full_name")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
 
-  const list = memorials ?? [];
+  const list = dedupeMemorialRowsById(normalizeMemorialPlanRows(memorialsRaw));
 
   if (list.length === 0) {
     redirect(`/memorials/new?hosting=${encodeURIComponent(tier)}`);
@@ -73,26 +78,25 @@ export default async function PlansSelectMemorialPage({
       maxWidth="2xl"
       contentClassName="mt-6"
     >
-      <ul className="space-y-3">
-        {list.map((m) => {
+      <ul className="flex list-none flex-col gap-3 p-0">
+        {list.map((m, index) => {
           const slug = m.slug?.trim().toLowerCase();
           if (!slug) return null;
+          const label = formatMemorialPickName(m.full_name);
           const href =
             tier === "premium"
               ? `/memorials/${slug}/upgrade`
               : `/memorials/${slug}/upgrade?autoCheckout=lifetime`;
           return (
-            <li key={m.id}>
+            <li key={m.id ? `${m.id}:${slug}` : `mem-${index}-${slug}`} className="min-w-0">
               <Link
                 href={href}
-                className="flex items-center justify-between rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-4 text-left shadow-sm transition hover:border-amber-200/80 hover:shadow-md"
+                className="flex w-full min-w-0 items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/95 px-5 py-4 text-left shadow-sm transition hover:border-amber-200/80 hover:shadow-md"
               >
-                <span className="font-serif text-lg font-semibold text-slate-900">
-                  {m.full_name}
+                <span className="min-w-0 flex-1 break-words font-serif text-lg font-semibold text-slate-900">
+                  {label}
                 </span>
-                <span className="text-sm font-semibold text-amber-800">
-                  Continue →
-                </span>
+                <span className="shrink-0 text-sm font-semibold text-amber-800">Continue →</span>
               </Link>
             </li>
           );

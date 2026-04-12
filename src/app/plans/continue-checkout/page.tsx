@@ -4,6 +4,10 @@ import { awaitRouteSearchParams } from "@/lib/awaitRouteSearchParams";
 import {
   parseMemorialPlanCheckoutSku
 } from "@/lib/memorialStripeHosting";
+import {
+  dedupeMemorialRowsById,
+  normalizeMemorialPlanRows
+} from "@/lib/memorialPlanSelection";
 import type { PlansTier } from "@/lib/plansTier";
 
 function parsePlansTier(searchParams?: {
@@ -51,13 +55,13 @@ export default async function PlansContinueCheckoutPage({
     redirect(`/auth/login?next=${encodeURIComponent(selfPath)}`);
   }
 
-  const { data: memorials } = await supabase
+  const { data: memorialsRaw } = await supabase
     .from("memorials")
     .select("id, slug, full_name")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
 
-  const list = memorials ?? [];
+  const list = dedupeMemorialRowsById(normalizeMemorialPlanRows(memorialsRaw));
 
   if (list.length === 0) {
     redirect(`/memorials/new?hosting=${encodeURIComponent(tier)}`);
