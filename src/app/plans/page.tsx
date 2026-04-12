@@ -42,7 +42,7 @@ const compareRows: Array<{
   {
     title: "Premium candle spotlight",
     description:
-      "Animated spotlight at the top of the memorial for premium virtual tribute items (e.g. candles). Time-limited or permanent highlight depends on the item and plan.",
+      "Permanent Premium Candle spotlight on the memorial that does not expire",
     basic: { kind: "cross" },
     premium: { kind: "check" },
     lifetime: { kind: "check" }

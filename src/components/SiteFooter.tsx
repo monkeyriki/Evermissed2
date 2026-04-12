@@ -13,17 +13,17 @@ const columns: FooterCol[] = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Our Mission", href: "/about" },
-      { label: "Careers", href: "/contact" },
-      { label: "Press", href: "/contact" }
+      { label: "Careers", href: "/careers" },
+      { label: "Press", href: "/press" }
     ]
   },
   {
     title: "Resources",
     links: [
-      { label: "Help Center", href: "/contact" },
-      { label: "Grief Support", href: "/contact" },
+      { label: "Help Center", href: "/help-center" },
+      { label: "Grief Support", href: "/grief-support" },
       { label: "Memorial Guide", href: "/memorials" },
-      { label: "Blog", href: "/contact" }
+      { label: "Blog", href: "/blog" }
     ]
   },
   {
@@ -31,8 +31,8 @@ const columns: FooterCol[] = [
     links: [
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
-      { label: "Cookie Policy", href: "/privacy" },
-      { label: "Accessibility", href: "/contact" }
+      { label: "Cookie Policy", href: "/cookie-policy" },
+      { label: "Accessibility", href: "/accessibility" }
     ]
   }
 ];
