@@ -7,6 +7,7 @@ import { MemorialPageShell } from "@/components/memorial/MemorialPageShell";
 import { Button } from "@/components/Button";
 import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
 import { memorialCategorySingular } from "@/lib/memorialTypeLabels";
+import { formatMemorialDisplayName } from "@/lib/memorialPlanSelection";
 
 export const metadata: Metadata = {
   title: "Dashboard — Evermissed",
@@ -217,6 +218,7 @@ export default async function DashboardPage() {
         ) : (
           <ul className="mt-6 space-y-3">
             {list.map((m) => {
+              const displayName = formatMemorialDisplayName(m.full_name);
               const typeLabel =
                 m.type === "human" || m.type === "pet"
                   ? memorialCategorySingular(m.type, categoryLabels)
@@ -246,7 +248,7 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <p className="min-w-0 truncate font-serif text-lg font-semibold text-slate-900">
-                        {m.full_name}
+                        {displayName}
                       </p>
                       {pendingGuestbook > 0 ? (
                         <Link
