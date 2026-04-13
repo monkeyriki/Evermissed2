@@ -95,7 +95,7 @@ export async function createTributeAction(
     data: { user }
   } = await supabase.auth.getUser();
 
-  const message = input.message.trim();
+  const message = input.message.replace(/<[^>]*>/g, "").trim();
   if (!message) {
     return { ok: false, error: "Tribute message cannot be empty." };
   }
