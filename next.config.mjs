@@ -38,6 +38,20 @@ const nextConfig = {
         pathname: "/storage/v1/object/public/**"
       }
     ]
+  },
+  async redirects() {
+    return [
+      {
+        source: "/memorials/humans",
+        destination: "/memorials/life",
+        permanent: true
+      },
+      {
+        source: "/memorials/humans/:path*",
+        destination: "/memorials/life/:path*",
+        permanent: true
+      }
+    ];
   }
 };
 

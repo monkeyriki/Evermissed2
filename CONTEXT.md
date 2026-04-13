@@ -83,7 +83,7 @@ Tables exist for: `profiles`, `memorials`, `memorial_media`, `guestbook_entries`
 
 ## Directory: years & tags (PRD advanced search)
 - Migration `supabase/migrations/20260318120000_memorial_tags_and_year_columns.sql`: `tags text[]` (GIN index), generated `birth_year` / `death_year` from date columns, B-tree indexes for range filters. Run in Supabase SQL Editor.
-- `/memorials/humans` and `/memorials/pets`: filter by birth/death year ranges + tag overlap (comma-separated in UI; memorials match if they share **any** listed tag). Memorial create/edit form includes optional tags field.
+- `/memorials/life` and `/memorials/pets`: filter by birth/death year ranges + tag overlap (comma-separated in UI; memorials match if they share **any** listed tag). Memorial create/edit form includes optional tags field. (`/memorials/humans` redirects permanently to `/memorials/life`.)
 
 ## Profanity filter (PRD — EN, hard block)
 - **`blocked_words`** table: `word` (single word or phrase), `is_active`. Public **SELECT** (for server checks with anon/guest); **write** = admin only.

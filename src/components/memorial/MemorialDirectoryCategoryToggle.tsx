@@ -9,7 +9,7 @@ type MemorialDirectoryCategoryToggleProps = {
 };
 
 /**
- * Life / Pet directory switcher — same control on /memorials, /memorials/humans, /memorials/pets
+ * Life / Pet directory switcher — same control on /memorials, /memorials/life, /memorials/pets
  * so the active category stays visible after navigation (usePathname).
  */
 export function MemorialDirectoryCategoryToggle({
@@ -19,7 +19,7 @@ export function MemorialDirectoryCategoryToggle({
   const pathname = usePathname() ?? "";
   const norm = pathname.replace(/\/$/, "") || "/";
 
-  const isHumans = norm === "/memorials/humans";
+  const isLife = norm === "/memorials/life";
   const isPets = norm === "/memorials/pets";
 
   const inactive =
@@ -34,11 +34,11 @@ export function MemorialDirectoryCategoryToggle({
       aria-label="Browse memorials by category"
     >
       <Link
-        href="/memorials/humans"
+        href="/memorials/life"
         role="tab"
-        aria-selected={isHumans}
-        aria-current={isHumans ? "page" : undefined}
-        className={`inline-flex rounded-full border px-4 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07a3f]/40 focus-visible:ring-offset-2 ${isHumans ? active : inactive}`}
+        aria-selected={isLife}
+        aria-current={isLife ? "page" : undefined}
+        className={`inline-flex rounded-full border px-4 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e07a3f]/40 focus-visible:ring-offset-2 ${isLife ? active : inactive}`}
       >
         {humanLabel}
       </Link>

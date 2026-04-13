@@ -11,15 +11,14 @@ import {
   parseTagsFilterParam,
   parseYearFilter,
   resolveMemorialDirectorySearchParams,
-  type MemorialDirectorySearchParamsInput,
-  type MemorialDirectorySearchParams
+  type MemorialDirectorySearchParamsInput
 } from "@/app/memorials/directoryParams";
 import { getMemorialCategoryLabels } from "@/lib/memorialCategoryLabels";
 import { buildDirectoryAdsPayload } from "@/lib/memorialAds";
 import { DirectoryLayoutWithAds } from "@/components/memorial/DirectoryLayoutWithAds";
 import { fetchFirstGalleryImageUrlByMemorialId } from "@/lib/memorialCardCover";
 
-export default async function MemorialsHumansPage({
+export default async function MemorialsLifePage({
   searchParams
 }: {
   searchParams?: MemorialDirectorySearchParamsInput;
@@ -133,7 +132,7 @@ export default async function MemorialsHumansPage({
   }
 
 
-  const basePath = "/memorials/humans";
+  const basePath = "/memorials/life";
   const hasFilters =
     resolvedSearchParams.search?.trim() ||
     resolvedSearchParams.city?.trim() ||

@@ -74,7 +74,7 @@ export async function buildMemorialAdsPayload(
 }
 
 /**
- * Public directory pages (/memorials, /humans, /pets): sidebar ad when global ads on.
+ * Public directory pages (/memorials, /memorials/life, /memorials/pets): sidebar ad when global ads on.
  */
 export async function buildDirectoryAdsPayload(
   supabase: SupabaseClient
