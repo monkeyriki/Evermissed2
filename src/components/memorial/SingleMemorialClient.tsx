@@ -285,8 +285,24 @@ export function SingleMemorialClient({
     [tributes]
   );
 
-  const freeTributes = approvedTributes.filter((t) => !t.store_item_id);
-  const paidTributes = approvedTributes.filter((t) => !!t.store_item_id);
+  const sortTributesByDateDesc = (a: TributeItem, b: TributeItem) => {
+    const aMs = new Date(a.created_at).getTime();
+    const bMs = new Date(b.created_at).getTime();
+    return bMs - aMs;
+  };
+
+  const freeTributes = useMemo(
+    () => approvedTributes.filter((t) => !t.store_item_id).sort(sortTributesByDateDesc),
+    [approvedTributes]
+  );
+  const paidTributes = useMemo(
+    () => approvedTributes.filter((t) => !!t.store_item_id).sort(sortTributesByDateDesc),
+    [approvedTributes]
+  );
+  const orderedApprovedTributes = useMemo(
+    () => [...paidTributes, ...freeTributes],
+    [paidTributes, freeTributes]
+  );
 
   const activePremiumHighlight = useMemo(() => {
     const now = Date.now();
@@ -842,162 +858,146 @@ export function SingleMemorialClient({
                 " Messages may appear after the memorial owner approves them."}
             </div>
           ) : (
-            <div className="space-y-5">
-              {freeTributes.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    Free condolences
-                  </h3>
-                  <div className="space-y-3">
-                    {freeTributes.map((t) => (
-                      <div
-                        key={t.id}
-                        className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-700"
-                      >
-                        <p className="mb-1 text-xs font-medium text-slate-600">
-                          {tributeDisplayName(t)}
-                        </p>
-                        {t.message?.trim() ? (
-                          <p>{t.message}</p>
-                        ) : null}
-                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                          <span>{formatTributeDate(t.created_at)}</span>
-                          <div className="flex items-center gap-3">
+            <div className="space-y-3">
+              {orderedApprovedTributes.map((t) => {
+                const isPaid = !!t.store_item_id;
+                const item = isPaid ? storeItemById.get(t.store_item_id!) : undefined;
+                const lifetimeBonus = isPaid
+                  ? isLifetimeBonusTributeOrderId(t.order_id)
+                  : false;
+                const highlightLabel =
+                  isPaid && lifetimeBonus
+                    ? "Permanent spotlight (Lifetime plan)"
+                    : isPaid && t.highlight_until
+                      ? `Spotlight until ${formatTributeDate(t.highlight_until)}`
+                      : "";
+                const spotlightActive =
+                  isPaid &&
+                  (lifetimeBonus ||
+                    (!!t.highlight_until &&
+                      new Date(t.highlight_until).getTime() > Date.now()));
+                const iconAnimClass =
+                  item?.is_premium && spotlightActive ? "memorial-premium-flicker" : "";
+
+                if (!isPaid) {
+                  return (
+                    <div
+                      key={t.id}
+                      className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-700"
+                    >
+                      <p className="mb-1 text-xs font-medium text-slate-600">
+                        {tributeDisplayName(t)}
+                      </p>
+                      {t.message?.trim() ? <p>{t.message}</p> : null}
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <span>{formatTributeDate(t.created_at)}</span>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReportModal({
+                                scope: "tribute",
+                                tributeId: t.id
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-amber-800 hover:underline"
+                          >
+                            <Flag className="h-3 w-3" aria-hidden />
+                            Report
+                          </button>
+                          {canModerate && (
                             <button
                               type="button"
-                              onClick={() =>
-                                setReportModal({
-                                  scope: "tribute",
-                                  tributeId: t.id
-                                })
-                              }
-                              className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-amber-800 hover:underline"
+                              onClick={() => handleDeleteTribute(t.id)}
+                              className="text-red-500 hover:underline"
                             >
-                              <Flag className="h-3 w-3" aria-hidden />
-                              Report
+                              Delete
                             </button>
-                            {canModerate && (
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteTribute(t.id)}
-                                className="text-red-500 hover:underline"
-                              >
-                                Delete
-                              </button>
-                            )}
-                          </div>
+                          )}
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+                    </div>
+                  );
+                }
 
-              {paidTributes.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    Virtual tributes (purchased)
-                  </h3>
-                  <div className="space-y-3">
-                    {paidTributes.map((t) => {
-                      const item =
-                        t.store_item_id ? storeItemById.get(t.store_item_id) : undefined;
-                      const lifetimeBonus = isLifetimeBonusTributeOrderId(t.order_id);
-                      const highlightLabel = lifetimeBonus
-                        ? "Permanent spotlight (Lifetime plan)"
-                        : t.highlight_until
-                          ? `Spotlight until ${formatTributeDate(t.highlight_until)}`
-                          : "";
-                      const spotlightActive =
-                        lifetimeBonus ||
-                        (!!t.highlight_until &&
-                          new Date(t.highlight_until).getTime() > Date.now());
-                      const iconAnimClass =
-                        item?.is_premium && spotlightActive
-                          ? "memorial-premium-flicker"
-                          : "";
-
-                      return (
+                return (
+                  <div
+                    key={t.id}
+                    className="rounded-xl border border-purple-100 bg-purple-50 p-4 text-sm text-slate-800"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
                         <div
-                          key={t.id}
-                          className="rounded-xl border border-purple-100 bg-purple-50 p-4 text-sm text-slate-800"
+                          className={`h-10 w-10 overflow-hidden rounded-lg border border-purple-200 bg-white flex-shrink-0 flex items-center justify-center ${iconAnimClass}`}
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-3">
-                              <div
-                                className={`h-10 w-10 overflow-hidden rounded-lg border border-purple-200 bg-white flex-shrink-0 flex items-center justify-center ${iconAnimClass}`}
-                              >
-                                {item?.image_url ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={item.image_url}
-                                    alt={item?.name ?? "Paid tribute"}
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  <span className="text-lg" aria-hidden>
-                                    🕯️
-                                  </span>
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                              <p
-                                className={`break-words font-semibold text-slate-900 ${storeItemTitleClass(
-                                  item?.name?.trim() || "Virtual tribute"
-                                )}`}
-                              >
-                                {item?.name ?? "Virtual tribute"}
-                              </p>
-                              <p className="mt-1 text-xs text-slate-600">
-                                {tributeDisplayName(t)}
-                              </p>
-                              {t.message?.trim() && (
-                                <p className="mt-2 text-sm text-slate-800">
-                                  &ldquo;{t.message.trim()}&rdquo;
-                                </p>
-                              )}
-                              {highlightLabel && (
-                                <p className="mt-2 text-xs font-medium text-purple-700">
-                                  {highlightLabel}
-                                </p>
-                              )}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                            <span>{formatTributeDate(t.created_at)}</span>
-                            <div className="flex items-center gap-3">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setReportModal({
-                                    scope: "tribute",
-                                    tributeId: t.id
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-amber-800 hover:underline"
-                              >
-                                <Flag className="h-3 w-3" aria-hidden />
-                                Report
-                              </button>
-                              {canModerate && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteTribute(t.id)}
-                                  className="text-red-500 hover:underline"
-                                >
-                                  Delete
-                                </button>
-                              )}
-                            </div>
-                          </div>
+                          {item?.image_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.image_url}
+                              alt={item?.name ?? "Paid tribute"}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-lg" aria-hidden>
+                              🕯️
+                            </span>
+                          )}
                         </div>
-                      );
-                    })}
+                        <div className="min-w-0">
+                          <p
+                            className={`break-words font-semibold text-slate-900 ${storeItemTitleClass(
+                              item?.name?.trim() || "Virtual tribute"
+                            )}`}
+                          >
+                            {item?.name ?? "Virtual tribute"}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-600">
+                            {tributeDisplayName(t)}
+                          </p>
+                          {t.message?.trim() && (
+                            <p className="mt-2 text-sm text-slate-800">
+                              &ldquo;{t.message.trim()}&rdquo;
+                            </p>
+                          )}
+                          {highlightLabel && (
+                            <p className="mt-2 text-xs font-medium text-purple-700">
+                              {highlightLabel}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                      <span>{formatTributeDate(t.created_at)}</span>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReportModal({
+                              scope: "tribute",
+                              tributeId: t.id
+                            })
+                          }
+                          className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-amber-800 hover:underline"
+                        >
+                          <Flag className="h-3 w-3" aria-hidden />
+                          Report
+                        </button>
+                        {canModerate && (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTribute(t.id)}
+                            className="text-red-500 hover:underline"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })}
             </div>
           )}
 
