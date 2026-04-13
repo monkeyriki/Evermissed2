@@ -43,6 +43,21 @@ export default async function DashboardPage() {
   const showB2BBanner = profile?.role !== "b2b";
   const email = user.email ?? "";
 
+  const memorialIds = list.map((m) => m.id);
+  const pendingGuestbookByMemorialId = new Map<string, number>();
+  if (memorialIds.length > 0) {
+    const { data: pendingRows } = await supabase
+      .from("virtual_tributes")
+      .select("memorial_id")
+      .in("memorial_id", memorialIds)
+      .eq("is_approved", false)
+      .is("store_item_id", null);
+    for (const row of pendingRows ?? []) {
+      const mid = (row as { memorial_id: string }).memorial_id;
+      pendingGuestbookByMemorialId.set(mid, (pendingGuestbookByMemorialId.get(mid) ?? 0) + 1);
+    }
+  }
+
   return (
     <MemorialPageShell
       title="Dashboard"
@@ -220,13 +235,28 @@ export default async function DashboardPage() {
                 ? "bg-slate-100 text-slate-600"
                 : "bg-emerald-100 text-emerald-800";
 
+              const pendingGuestbook = pendingGuestbookByMemorialId.get(m.id) ?? 0;
+              const editHref = `/memorials/${m.slug}/edit`;
+
               return (
                 <li
                   key={m.id}
                   className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-md shadow-slate-400/5 backdrop-blur transition hover:border-amber-200/50 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-serif text-lg font-semibold text-slate-900">{m.full_name}</p>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <p className="min-w-0 truncate font-serif text-lg font-semibold text-slate-900">
+                        {m.full_name}
+                      </p>
+                      {pendingGuestbook > 0 ? (
+                        <Link
+                          href={editHref}
+                          className="inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-300/60 transition hover:bg-amber-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/70 focus-visible:ring-offset-2"
+                        >
+                          {pendingGuestbook} pending comment{pendingGuestbook === 1 ? "" : "s"}
+                        </Link>
+                      ) : null}
+                    </div>
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                       <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800">
                         {typeLabel}
@@ -247,7 +277,7 @@ export default async function DashboardPage() {
                         View
                       </Button>
                     </Link>
-                    <Link href={`/memorials/${m.slug}/edit`}>
+                    <Link href={editHref}>
                       <Button variant="accent" className="px-4 py-2 text-xs">
                         Edit
                       </Button>
