@@ -178,6 +178,7 @@ export function SingleMemorialClient({
   const [qrError, setQrError] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [showTributeShop, setShowTributeShop] = useState(false);
   const [tributeMessage, setTributeMessage] = useState("");
   const [tributeGuestName, setTributeGuestName] = useState("");
   const [tributeError, setTributeError] = useState<string | null>(null);
@@ -712,77 +713,6 @@ export function SingleMemorialClient({
           </section>
         )}
 
-        {storeItems.length > 0 && (
-          <section aria-label="Virtual tribute shop">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold text-slate-800">
-                Guestbook — virtual tributes
-              </h2>
-              <span className="rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
-                {storeItems.length} items
-              </span>
-            </div>
-            <p className="mb-3 text-sm text-slate-500">
-              Purchase a digital candle, flower, or symbol to attach to this guestbook. Premium
-              items include an animated spotlight at the top of the page for a set time.
-            </p>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {storeItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50 p-3"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="h-12 w-12 overflow-hidden rounded-lg border border-slate-200 bg-white flex-shrink-0 flex items-center justify-center">
-                      {item.image_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={item.image_url}
-                          alt={item.name ?? "Virtual tribute"}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-lg" aria-hidden>
-                          🕯️
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-col items-start gap-1">
-                        <p className="text-sm font-semibold leading-tight text-slate-900 break-words">
-                          {item.name ?? "Virtual tribute"}
-                        </p>
-                        {item.is_premium && (
-                          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold text-purple-700">
-                            Premium · {item.highlight_duration_days ?? 30}d spotlight
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-2 text-xs font-semibold text-amber-700">
-                        {formatMoney(item.price_cents, item.currency)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openPayTributeModal(item.id)}
-                    disabled={checkoutLoadingItemId === item.id}
-                    className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {checkoutLoadingItemId === item.id ? "Redirecting..." : "Buy"}
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            {checkoutError && (
-              <p className="mt-3 text-sm text-red-600">{checkoutError}</p>
-            )}
-          </section>
-        )}
-
         {/* Guestbook entries: free messages + paid virtual items */}
         <section aria-label="Guestbook">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -1002,6 +932,7 @@ export function SingleMemorialClient({
           )}
 
           <div className="mt-4">
+            <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -1014,6 +945,18 @@ export function SingleMemorialClient({
             >
               {showForm ? "Cancel" : "Write a free message"}
             </button>
+              {storeItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowTributeShop((v) => !v)}
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+                  aria-expanded={showTributeShop}
+                  aria-controls="virtual-tribute-shop"
+                >
+                  {showTributeShop ? "Hide Virtual Tributes" : "Offer Virtual Tributes"}
+                </button>
+              )}
+            </div>
             {showForm && (
               <div className="mt-4 space-y-2">
                 {guestPendingApprovalMessage ? (
@@ -1082,6 +1025,77 @@ export function SingleMemorialClient({
             )}
           </div>
         </section>
+
+        {storeItems.length > 0 && showTributeShop && (
+          <section id="virtual-tribute-shop" aria-label="Virtual tribute shop">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold text-slate-800">
+                Offer virtual tributes
+              </h2>
+              <span className="rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700">
+                {storeItems.length} items
+              </span>
+            </div>
+            <p className="mb-3 text-sm text-slate-500">
+              Purchase a digital candle, flower, or symbol to attach to this guestbook. Premium
+              items include an animated spotlight at the top of the page for a set time.
+            </p>
+
+            <div className="grid grid-cols-3 gap-3">
+              {storeItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-xl border border-slate-100 bg-slate-50 p-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="h-12 w-12 overflow-hidden rounded-lg border border-slate-200 bg-white flex-shrink-0 flex items-center justify-center">
+                      {item.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.image_url}
+                          alt={item.name ?? "Virtual tribute"}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-lg" aria-hidden>
+                          🕯️
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-col items-start gap-1">
+                        <p className="text-sm font-semibold leading-tight text-slate-900 break-words">
+                          {item.name ?? "Virtual tribute"}
+                        </p>
+                        {item.is_premium && (
+                          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-semibold text-purple-700">
+                            Premium · {item.highlight_duration_days ?? 30}d spotlight
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 text-xs font-semibold text-amber-700">
+                        {formatMoney(item.price_cents, item.currency)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openPayTributeModal(item.id)}
+                    disabled={checkoutLoadingItemId === item.id}
+                    className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {checkoutLoadingItemId === item.id ? "Redirecting..." : "Buy"}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {checkoutError && (
+              <p className="mt-3 text-sm text-red-600">{checkoutError}</p>
+            )}
+          </section>
+        )}
 
         {memorialAds.show && memorialAds.bottomHtml?.trim() && (
           <AdSenseSlot html={memorialAds.bottomHtml} className="text-center" />
