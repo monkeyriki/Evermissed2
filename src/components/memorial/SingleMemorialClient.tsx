@@ -497,6 +497,13 @@ export function SingleMemorialClient({
   };
 
   const handleDeleteTribute = async (id: string) => {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("Are you sure you want to delete this comment?")
+    ) {
+      return;
+    }
+
     const existing = tributes.find((t) => t.id === id);
     if (!existing) return;
 

@@ -122,6 +122,13 @@ export default function EditMemorialClient({
   }
 
   async function handleDeleteGuestbook(id: string) {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("Are you sure you want to delete this comment?")
+    ) {
+      return;
+    }
+
     setGuestbookError(null);
     setGuestbookActionId(id);
     const result = await deleteTributeAction({ id });
